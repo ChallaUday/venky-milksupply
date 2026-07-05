@@ -133,6 +133,26 @@ const SettingSchema = new mongoose.Schema({
   value: { type: String, required: true }
 });
 
+const FarmerSchema = new mongoose.Schema({
+  name: { type: String, required: true },
+  phone: String,
+  address: String,
+  cattleType: { type: String, enum: ['Cow', 'Buffalo', 'Mixed'], default: 'Cow' },
+  status: { type: String, enum: ['Active', 'Suspended'], default: 'Active' },
+  joinedDate: { type: Date, default: Date.now }
+});
+
+const QualitySchema = new mongoose.Schema({
+  batchType: { type: String, default: 'Procurement' },
+  referenceId: String,
+  adulterationWater: { type: String, default: 'Negative' },
+  phLevel: { type: Number, default: 6.6 },
+  temp: { type: Number, default: 4.2 },
+  status: { type: String, default: 'Passed' },
+  testedBy: { type: String },
+  date: { type: Date, default: Date.now }
+});
+
 export const User = mongoose.models.User || mongoose.model('User', UserSchema);
 export const Product = mongoose.models.Product || mongoose.model('Product', ProductSchema);
 export const Subscription = mongoose.models.Subscription || mongoose.model('Subscription', SubscriptionSchema);
@@ -141,6 +161,8 @@ export const Procurement = mongoose.models.Procurement || mongoose.model('Procur
 export const Delivery = mongoose.models.Delivery || mongoose.model('Delivery', DeliverySchema);
 export const Transaction = mongoose.models.Transaction || mongoose.model('Transaction', TransactionSchema);
 export const Setting = mongoose.models.Setting || mongoose.model('Setting', SettingSchema);
+export const Farmer = mongoose.models.Farmer || mongoose.model('Farmer', FarmerSchema);
+export const Quality = mongoose.models.Quality || mongoose.model('Quality', QualitySchema);
 
 // Seed MongoDB if empty
 if (isMongoDB) {
@@ -288,6 +310,30 @@ function createSQLiteTables() {
     value TEXT NOT NULL
   )`);
 
+  // Farmers
+  sqliteDb.run(`CREATE TABLE IF NOT EXISTS farmers (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    phone TEXT,
+    address TEXT,
+    cattle_type TEXT,
+    status TEXT DEFAULT 'Active',
+    joined_date TEXT
+  )`);
+
+  // Quality logs
+  sqliteDb.run(`CREATE TABLE IF NOT EXISTS quality_logs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    batch_type TEXT,
+    reference_id TEXT,
+    adulteration_water TEXT,
+    ph_level REAL,
+    temp REAL,
+    status TEXT,
+    tested_by TEXT,
+    date TEXT
+  )`);
+
   // Seed SQLite
   sqliteDb.get("SELECT COUNT(*) as count FROM users", [], (err, row) => {
     if (row && row.count === 0) {
@@ -373,6 +419,14 @@ async function seedMongoDB() {
   await Setting.create({ key: 'ph_max', value: '6.9' });
   await Setting.create({ key: 'mbrt_min', value: '5.0' });
 
+  // Seed Farmers
+  await Farmer.create({ name: 'Rajesh Kumar', phone: '9876543210', address: 'Green Valley Farm', cattleType: 'Cow', status: 'Active' });
+  await Farmer.create({ name: 'Suresh Patil', phone: '8765432109', address: 'Nandi Hills', cattleType: 'Buffalo', status: 'Active' });
+  await Farmer.create({ name: 'Anil Sharma', phone: '7654321098', address: 'Riverbend Dairy', cattleType: 'Mixed', status: 'Active' });
+
+  // Seed Quality Log
+  await Quality.create({ batchType: 'Procurement', referenceId: '1', adulterationWater: 'Negative', phLevel: 6.6, temp: 4.2, status: 'Passed', testedBy: 'QC Officer Rahul' });
+
   console.log('MongoDB Seeding completed.');
 }
 
@@ -441,6 +495,16 @@ function seedSQLiteDatabase() {
     ('3', 'Sunita Rao', 'Customer', 'Credit', 950.00, '${yesterday}', 'UPI', 'Paid')
   `);
 
+  sqliteDb.run(`INSERT INTO farmers (name, phone, address, cattle_type, status, joined_date) VALUES
+    ('Rajesh Kumar', '9876543210', 'Green Valley Farm', 'Cow', 'Active', '${yesterday}'),
+    ('Suresh Patil', '8765432109', 'Nandi Hills', 'Buffalo', 'Active', '${yesterday}'),
+    ('Anil Sharma', '7654321098', 'Riverbend Dairy', 'Mixed', 'Active', '${yesterday}')
+  `);
+
+  sqliteDb.run(`INSERT INTO quality_logs (batch_type, reference_id, adulteration_water, ph_level, temp, status, tested_by, date) VALUES
+    ('Procurement', '1', 'Negative', 6.6, 4.2, 'Passed', 'QC Officer Rahul', '${yesterday}')
+  `);
+
   console.log('SQLite database seeded successfully.');
 }
 
@@ -459,6 +523,8 @@ export const resetDatabase = async () => {
         sqliteDb.run("DROP TABLE IF EXISTS procurements");
         sqliteDb.run("DROP TABLE IF EXISTS deliveries");
         sqliteDb.run("DROP TABLE IF EXISTS transactions");
+        sqliteDb.run("DROP TABLE IF EXISTS farmers");
+        sqliteDb.run("DROP TABLE IF EXISTS quality_logs");
         sqliteDb.run("DROP TABLE IF EXISTS settings", [], (err) => {
           if (err) return reject(err);
           createSQLiteTables();
@@ -472,6 +538,6 @@ export const resetDatabase = async () => {
 };
 
 export default {
-  User, Product, Subscription, Order, Procurement, Delivery, Transaction, Setting,
+  User, Product, Subscription, Order, Procurement, Delivery, Transaction, Setting, Farmer, Quality,
   isMongoDB, resetDatabase, query, run, get
 };

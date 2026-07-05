@@ -56,7 +56,7 @@ const Login = ({ navigate, onLoginSuccess }) => {
   };
 
   return (
-    <div className="flex items-center justify-center min-h-[80vh] bg-[#F8FAFC] p-4 text-xs font-semibold text-slate-800 animate-fade-in">
+    <div className="flex items-center justify-center min-h-[80vh] bg-slate-50 p-4 text-xs font-semibold text-slate-800 animate-fade-in">
       <div className="w-full max-w-md glass-panel p-8 rounded-3xl relative overflow-hidden">
         <div className="absolute -top-10 -left-10 w-40 h-40 bg-blue-50 rounded-full blur-3xl"></div>
         <div className="absolute -bottom-10 -right-10 w-40 h-40 bg-indigo-50 rounded-full blur-3xl"></div>

@@ -303,7 +303,7 @@ const VendorDashboard = ({ user, showToast }) => {
   };
 
   return (
-    <div className="flex bg-[#F8FAFC] text-slate-800 min-h-screen">
+    <div className="flex bg-slate-50 text-slate-800 min-h-screen">
       <aside className="w-64 bg-white border-r border-slate-200 flex flex-col justify-between h-screen sticky top-0">
         <div>
           <div className="flex items-center gap-3 px-6 py-6 border-b border-slate-200">

@@ -22,26 +22,53 @@
       theme: {
         extend: {
           colors: {
-            dark: {
-              bg: '#0B0F19',
-              card: 'rgba(17, 24, 39, 0.7)',
-              border: 'rgba(255, 255, 255, 0.08)',
-              hover: 'rgba(255, 255, 255, 0.12)',
-              text: '#F3F4F6',
-              muted: '#9CA3AF'
+            blue: {
+              50: '#F4F8F6',
+              100: '#E4EDE9',
+              200: '#C3D9D0',
+              300: '#A1C3B7',
+              400: '#679B89',
+              500: '#115E4C',
+              600: '#0B4335',
+              700: '#063025',
+              800: '#032018',
+              900: '#01100C',
             },
-            brand: {
-              primary: '#3B82F6',
-              secondary: '#10B981',
-              warning: '#F59E0B',
-              danger: '#EF4444',
-              white: '#F9FAFB'
+            indigo: {
+              50: '#FDFBF7',
+              100: '#F9F3E6',
+              200: '#F2E2C9',
+              500: '#D97706',
+              600: '#B45309',
+              700: '#78350F',
+              800: '#451A03',
+              900: '#2A0D02',
+            },
+            slate: {
+              50: '#FAF8F5',
+              100: '#F3ECE3',
+              200: '#E6DDD0',
+              300: '#D4C6B3',
+              400: '#AFA08B',
+              500: '#8C7C6B',
+              600: '#6B5D4E',
+              700: '#4F4336',
+              800: '#382E25',
+              900: '#221B15',
+            },
+            dark: {
+              bg: '#171412',
+              card: 'rgba(34, 27, 21, 0.7)',
+              border: 'rgba(255, 255, 255, 0.05)',
+              hover: 'rgba(255, 255, 255, 0.1)',
+              text: '#FAF6F0',
+              muted: '#AFA08B'
             }
           },
           boxShadow: {
-            'glass': '0 8px 32px 0 rgba(0, 0, 0, 0.37)',
-            'glow-blue': '0 0 15px rgba(59, 130, 246, 0.4)',
-            'glow-green': '0 0 15px rgba(16, 185, 129, 0.4)'
+            'glass': '0 8px 32px 0 rgba(11, 67, 53, 0.1)',
+            'glow-blue': '0 0 15px rgba(11, 67, 53, 0.3)',
+            'glow-green': '0 0 15px rgba(22, 163, 74, 0.3)'
           }
         }
       }
@@ -51,33 +78,31 @@
   <style>
     body {
       font-family: 'Plus Jakarta Sans', 'Outfit', sans-serif;
-      background-color: #0B0F19;
+      background-color: #FAF8F5;
+      color: #382E25;
     }
     .glass-panel {
-      background: rgba(17, 24, 39, 0.75);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: #FFFFFF;
+      border: 1px solid #E6DDD0;
+      box-shadow: 0 8px 24px -4px rgba(56, 46, 37, 0.05), 0 2px 6px -1px rgba(56, 46, 37, 0.03);
     }
     .glass-panel-light {
-      background: rgba(255, 255, 255, 0.03);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 255, 255, 0.04);
+      background: #FAF8F5;
+      border: 1px solid #E6DDD0;
     }
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
     }
     ::-webkit-scrollbar-track {
-      background: rgba(11, 15, 25, 0.5);
+      background: #F3ECE3;
     }
     ::-webkit-scrollbar-thumb {
-      background: rgba(255, 255, 255, 0.1);
+      background: #D4C6B3;
       border-radius: 10px;
     }
     ::-webkit-scrollbar-thumb:hover {
-      background: rgba(255, 255, 255, 0.2);
+      background: #0B4335;
     }
     @keyframes pulse-slow {
       0%, 100% { opacity: 1; transform: scale(1); }

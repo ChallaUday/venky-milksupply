@@ -92,7 +92,7 @@ const App = () => {
   const isPanelDashboard = path === '/dashboard';
 
   return (
-    <div className="bg-[#F8FAFC] text-slate-800 min-h-screen flex flex-col justify-between select-none">
+    <div className="bg-slate-50 text-slate-800 min-h-screen flex flex-col justify-between select-none">
       
       {/* Dev Environment Helper Banner */}
       <div className="bg-blue-600 text-white px-6 py-2 text-[10px] font-extrabold flex flex-wrap items-center justify-between gap-3 shadow-md z-50">
@@ -180,7 +180,7 @@ const App = () => {
       )}
 
       {/* Main View Router */}
-      <main className="flex-1 bg-[#F8FAFC]">
+      <main className="flex-1 bg-slate-50">
         {path === '/' && <Home navigate={navigate} />}
         {path === '/about' && <About navigate={navigate} />}
         {path === '/services' && <Services />}

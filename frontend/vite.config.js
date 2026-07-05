@@ -11,6 +11,17 @@ export default defineConfig({
         target: 'http://localhost:5000',
         changeOrigin: true,
         secure: false,
+        configure: (proxy, _options) => {
+          proxy.on('error', (err, _req, res) => {
+            // Quietly handle connection failure when backend is offline
+            if (!res.headersSent) {
+              res.writeHead(502, {
+                'Content-Type': 'application/json',
+              });
+              res.end(JSON.stringify({ error: 'Backend offline, falling back to local sandbox' }));
+            }
+          });
+        },
       },
     },
   },

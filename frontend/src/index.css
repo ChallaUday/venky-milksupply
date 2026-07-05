@@ -5,8 +5,8 @@
 @layer base {
   body {
     font-family: 'Plus Jakarta Sans', 'Outfit', sans-serif;
-    background-color: #F8FAFC;
-    color: #0F172A;
+    background-color: #FAF8F5;
+    color: #382E25;
   }
 }
 
@@ -17,71 +17,71 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: #F1F5F9;
+  background: #F3ECE3;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #CBD5E1;
+  background: #D4C6B3;
   border-radius: 10px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #94A3B8;
+  background: #0B4335;
 }
 
-/* Premium Light Panel */
+/* Premium Light Panel with Organic Warm Shadow */
 .glass-panel {
   background: #FFFFFF;
-  border: 1px solid #E2E8F0;
-  box-shadow: 0 4px 12px -2px rgba(148, 163, 184, 0.12), 0 2px 4px -1px rgba(148, 163, 184, 0.06);
+  border: 1px solid #E6DDD0;
+  box-shadow: 0 8px 24px -4px rgba(56, 46, 37, 0.05), 0 2px 6px -1px rgba(56, 46, 37, 0.03);
 }
 
 .glass-panel-light {
-  background: #F8FAFC;
-  border: 1px solid #E2E8F0;
+  background: #FAF8F5;
+  border: 1px solid #E6DDD0;
 }
 
 /* Elegant Gradient Text */
 .text-gradient-blue-purple {
-  background: linear-gradient(135deg, #1D4ED8 0%, #7C3AED 100%);
+  background: linear-gradient(135deg, #0B4335 0%, #115E4C 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
 .text-gradient-emerald-cyan {
-  background: linear-gradient(135deg, #047857 0%, #0891B2 100%);
+  background: linear-gradient(135deg, #15803D 0%, #0F766E 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
 .text-gradient-gold-orange {
-  background: linear-gradient(135deg, #B45309 0%, #C2410C 100%);
+  background: linear-gradient(135deg, #B45309 0%, #D97706 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
 /* Micro-interaction Glows */
 .glow-card-blue:hover {
-  box-shadow: 0 10px 20px -5px rgba(37, 99, 235, 0.12), 0 4px 6px -2px rgba(37, 99, 235, 0.06);
-  border-color: rgba(37, 99, 235, 0.4);
+  box-shadow: 0 12px 24px -6px rgba(11, 67, 53, 0.08);
+  border-color: rgba(11, 67, 53, 0.3);
   transform: translateY(-2px);
 }
 
 .glow-card-emerald:hover {
-  box-shadow: 0 10px 20px -5px rgba(5, 150, 105, 0.12), 0 4px 6px -2px rgba(5, 150, 105, 0.06);
-  border-color: rgba(5, 150, 105, 0.4);
+  box-shadow: 0 12px 24px -6px rgba(21, 128, 61, 0.08);
+  border-color: rgba(21, 128, 61, 0.3);
   transform: translateY(-2px);
 }
 
 .glow-card-amber:hover {
-  box-shadow: 0 10px 20px -5px rgba(217, 119, 6, 0.12), 0 4px 6px -2px rgba(217, 119, 6, 0.06);
-  border-color: rgba(217, 119, 6, 0.4);
+  box-shadow: 0 12px 24px -6px rgba(180, 83, 9, 0.08);
+  border-color: rgba(180, 83, 9, 0.3);
   transform: translateY(-2px);
 }
 
 .glow-card-rose:hover {
-  box-shadow: 0 10px 20px -5px rgba(220, 38, 38, 0.12), 0 4px 6px -2px rgba(220, 38, 38, 0.06);
-  border-color: rgba(220, 38, 38, 0.4);
+  box-shadow: 0 12px 24px -6px rgba(220, 38, 38, 0.08);
+  border-color: rgba(220, 38, 38, 0.3);
   transform: translateY(-2px);
 }
 

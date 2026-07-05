@@ -194,7 +194,7 @@ const AdminApp = ({ navigate }) => {
 
   if (!isAuthenticated) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-[#F8FAFC] text-slate-800 p-4 animate-fade-in">
+      <div className="flex items-center justify-center min-h-screen bg-slate-50 text-slate-800 p-4 animate-fade-in">
         <div className="w-full max-w-md glass-panel p-8 rounded-3xl relative overflow-hidden">
           <div className="absolute -top-10 -left-10 w-40 h-40 bg-rose-50 rounded-full blur-3xl"></div>
           <div className="absolute -bottom-10 -right-10 w-40 h-40 bg-blue-50 rounded-full blur-3xl"></div>
@@ -260,7 +260,7 @@ const AdminApp = ({ navigate }) => {
   }
 
   return (
-    <div className="flex bg-[#F8FAFC] text-slate-800 min-h-screen">
+    <div className="flex bg-slate-50 text-slate-800 min-h-screen">
       <aside className="w-64 bg-white border-r border-slate-200 flex flex-col justify-between h-screen sticky top-0">
         <div>
           <div className="flex items-center gap-3 px-6 py-6 border-b border-slate-200">

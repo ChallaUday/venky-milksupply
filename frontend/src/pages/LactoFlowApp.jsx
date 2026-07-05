@@ -495,7 +495,7 @@ const LactoFlowApp = () => {
   };
 
   return (
-    <div className="flex bg-[#F8FAFC] text-slate-800 min-h-screen">
+    <div className="flex bg-slate-50 text-slate-800 min-h-screen">
       <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} />
       
       <main className="flex-1 p-8 overflow-y-auto max-h-screen">
