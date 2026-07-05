@@ -1,0 +1,106 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    font-family: 'Plus Jakarta Sans', 'Outfit', sans-serif;
+    background-color: #F8FAFC;
+    color: #0F172A;
+  }
+}
+
+/* Custom Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #F1F5F9;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94A3B8;
+}
+
+/* Premium Light Panel */
+.glass-panel {
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  box-shadow: 0 4px 12px -2px rgba(148, 163, 184, 0.12), 0 2px 4px -1px rgba(148, 163, 184, 0.06);
+}
+
+.glass-panel-light {
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+}
+
+/* Elegant Gradient Text */
+.text-gradient-blue-purple {
+  background: linear-gradient(135deg, #1D4ED8 0%, #7C3AED 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.text-gradient-emerald-cyan {
+  background: linear-gradient(135deg, #047857 0%, #0891B2 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.text-gradient-gold-orange {
+  background: linear-gradient(135deg, #B45309 0%, #C2410C 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Micro-interaction Glows */
+.glow-card-blue:hover {
+  box-shadow: 0 10px 20px -5px rgba(37, 99, 235, 0.12), 0 4px 6px -2px rgba(37, 99, 235, 0.06);
+  border-color: rgba(37, 99, 235, 0.4);
+  transform: translateY(-2px);
+}
+
+.glow-card-emerald:hover {
+  box-shadow: 0 10px 20px -5px rgba(5, 150, 105, 0.12), 0 4px 6px -2px rgba(5, 150, 105, 0.06);
+  border-color: rgba(5, 150, 105, 0.4);
+  transform: translateY(-2px);
+}
+
+.glow-card-amber:hover {
+  box-shadow: 0 10px 20px -5px rgba(217, 119, 6, 0.12), 0 4px 6px -2px rgba(217, 119, 6, 0.06);
+  border-color: rgba(217, 119, 6, 0.4);
+  transform: translateY(-2px);
+}
+
+.glow-card-rose:hover {
+  box-shadow: 0 10px 20px -5px rgba(220, 38, 38, 0.12), 0 4px 6px -2px rgba(220, 38, 38, 0.06);
+  border-color: rgba(220, 38, 38, 0.4);
+  transform: translateY(-2px);
+}
+
+/* Entry Animations */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Pulse animation for active monitoring items */
+@keyframes status-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.6; transform: scale(0.95); }
+}
+
+.animate-status-pulse {
+  animation: status-pulse 2s infinite ease-in-out;
+}

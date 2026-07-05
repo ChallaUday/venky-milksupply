@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LactoFlow | Premium Milk Supply & Management System</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- React & Babel CDNs -->
+  <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            dark: {
+              bg: '#0B0F19',
+              card: 'rgba(17, 24, 39, 0.7)',
+              border: 'rgba(255, 255, 255, 0.08)',
+              hover: 'rgba(255, 255, 255, 0.12)',
+              text: '#F3F4F6',
+              muted: '#9CA3AF'
+            },
+            brand: {
+              primary: '#3B82F6',
+              secondary: '#10B981',
+              warning: '#F59E0B',
+              danger: '#EF4444',
+              white: '#F9FAFB'
+            }
+          },
+          boxShadow: {
+            'glass': '0 8px 32px 0 rgba(0, 0, 0, 0.37)',
+            'glow-blue': '0 0 15px rgba(59, 130, 246, 0.4)',
+            'glow-green': '0 0 15px rgba(16, 185, 129, 0.4)'
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', 'Outfit', sans-serif;
+      background-color: #0B0F19;
+    }
+    .glass-panel {
+      background: rgba(17, 24, 39, 0.75);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .glass-panel-light {
+      background: rgba(255, 255, 255, 0.03);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.04);
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(11, 15, 25, 0.5);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+    @keyframes pulse-slow {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.7; transform: scale(0.97); }
+    }
+    .animate-pulse-slow {
+      animation: pulse-slow 3s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="text-gray-100 antialiased min-h-screen overflow-x-hidden">
+  <div id="root"></div>
+
+  <!-- React code starts here -->
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+
+    // ==========================================
+    // SEED DATA & UTILITIES
+    // ==========================================
+    const initialFarmers = [
+      { id: 1, name: 'Rajesh Kumar', phone: '9876543210', address: 'Green Valley Farm, Sec 4', cattle_type: 'Cow', bank_account: 'XX1234567890', joined_date: '2026-01-10', status: 'Active' },
+      { id: 2, name: 'Suresh Patil', phone: '8765432109', address: 'Nandi Hills, Lane 2', cattle_type: 'Buffalo', bank_account: 'XX9876543210', joined_date: '2026-02-15', status: 'Active' },
+      { id: 3, name: 'Anil Sharma', phone: '7654321098', address: 'Riverbend Dairy, Block C', cattle_type: 'Mixed', bank_account: 'XX4567890123', joined_date: '2026-03-01', status: 'Active' },
+      { id: 4, name: 'Mahesh Patel', phone: '6543210987', address: 'Highland Pastures', cattle_type: 'Cow', bank_account: 'XX3210987654', joined_date: '2026-04-12', status: 'Active' }
+    ];
+
+    const initialCustomers = [
+      { id: 1, name: 'Sunita Rao', phone: '9911223344', address: 'Apartment 4B, Skyview Towers', route: 'Route A (North)', milk_type: 'Cow', daily_qty: 2.0, frequency: 'Daily', joined_date: '2026-01-15', status: 'Active' },
+      { id: 2, name: 'Vikram Malhotra', phone: '9922334455', address: 'Villa 12, Whispering Pines', route: 'Route B (South)', milk_type: 'Buffalo', daily_qty: 1.5, frequency: 'Daily', joined_date: '2026-02-20', status: 'Active' },
+      { id: 3, name: 'Deepa Nair', phone: '9933445566', address: 'Flat 102, Orchid Residency', route: 'Route A (North)', milk_type: 'Skimmed', daily_qty: 1.0, frequency: 'Alternate Days', joined_date: '2026-03-05', status: 'Active' },
+      { id: 4, name: 'Amit Verma', phone: '9944556677', address: 'House 56, Sector 12', route: 'Route C (East)', milk_type: 'Whole', daily_qty: 3.0, frequency: 'Daily', joined_date: '2026-04-01', status: 'Active' },
+      { id: 5, name: 'Rohan Das', phone: '9955667788', address: 'Duplex 8, Green Meadows', route: 'Route B (South)', milk_type: 'Cow', daily_qty: 1.5, frequency: 'Daily', joined_date: '2026-04-20', status: 'Active' }
+    ];
+
+    const initialProcurements = [
+      { id: 1, farmer_id: 1, farmer_name: 'Rajesh Kumar', cattle_type: 'Cow', date: '2026-07-04', shift: 'Morning', quantity: 45.0, fat: 4.2, snf: 8.5, clr: 28.0, temperature: 4.2, rate_per_liter: 45.00, total_price: 2025.00, status: 'Paid' },
+      { id: 2, farmer_id: 2, farmer_name: 'Suresh Patil', cattle_type: 'Buffalo', date: '2026-07-04', shift: 'Morning', quantity: 60.0, fat: 6.8, snf: 9.2, clr: 30.0, temperature: 4.5, rate_per_liter: 62.00, total_price: 3720.00, status: 'Paid' },
+      { id: 3, farmer_id: 3, farmer_name: 'Anil Sharma', cattle_type: 'Mixed', date: '2026-07-04', shift: 'Morning', quantity: 35.0, fat: 4.5, snf: 8.7, clr: 28.5, temperature: 4.1, rate_per_liter: 48.00, total_price: 1680.00, status: 'Paid' },
+      { id: 4, farmer_id: 1, farmer_name: 'Rajesh Kumar', cattle_type: 'Cow', date: '2026-07-04', shift: 'Evening', quantity: 40.0, fat: 4.1, snf: 8.4, clr: 27.5, temperature: 4.3, rate_per_liter: 44.50, total_price: 1780.00, status: 'Pending' },
+      { id: 5, farmer_id: 2, farmer_name: 'Suresh Patil', cattle_type: 'Buffalo', date: '2026-07-04', shift: 'Evening', quantity: 55.0, fat: 6.9, snf: 9.1, clr: 30.5, temperature: 4.6, rate_per_liter: 62.50, total_price: 3437.50, status: 'Pending' },
+      { id: 6, farmer_id: 1, farmer_name: 'Rajesh Kumar', cattle_type: 'Cow', date: '2026-07-05', shift: 'Morning', quantity: 48.0, fat: 4.3, snf: 8.6, clr: 28.2, temperature: 4.0, rate_per_liter: 45.50, total_price: 2184.00, status: 'Pending' },
+      { id: 7, farmer_id: 2, farmer_name: 'Suresh Patil', cattle_type: 'Buffalo', date: '2026-07-05', shift: 'Morning', quantity: 65.0, fat: 6.7, snf: 9.0, clr: 29.8, temperature: 4.4, rate_per_liter: 61.20, total_price: 3978.00, status: 'Pending' },
+      { id: 8, farmer_id: 3, farmer_name: 'Anil Sharma', cattle_type: 'Mixed', date: '2026-07-05', shift: 'Morning', quantity: 38.0, fat: 4.6, snf: 8.8, clr: 29.0, temperature: 4.2, rate_per_liter: 49.00, total_price: 1862.00, status: 'Pending' }
+    ];
+
+    const initialDeliveries = [
+      { id: 1, customer_id: 1, customer_name: 'Sunita Rao', route: 'Route A (North)', milk_type: 'Cow', scheduled_qty: 2.0, quantity_delivered: 2.0, date: '2026-07-04', shift: 'Morning', status: 'Delivered', notes: 'Delivered to doorstep bag', temp_log: 4.0 },
+      { id: 2, customer_id: 2, customer_name: 'Vikram Malhotra', route: 'Route B (South)', milk_type: 'Buffalo', scheduled_qty: 1.5, quantity_delivered: 1.5, date: '2026-07-04', shift: 'Morning', status: 'Delivered', notes: 'Ring bell', temp_log: 4.2 },
+      { id: 3, customer_id: 3, customer_name: 'Deepa Nair', route: 'Route A (North)', milk_type: 'Skimmed', scheduled_qty: 1.0, quantity_delivered: 0.0, date: '2026-07-04', shift: 'Morning', status: 'Skipped', notes: 'On vacation', temp_log: 4.1 },
+      { id: 4, customer_id: 4, customer_name: 'Amit Verma', route: 'Route C (East)', milk_type: 'Whole', scheduled_qty: 3.0, quantity_delivered: 3.0, date: '2026-07-04', shift: 'Morning', status: 'Delivered', notes: 'Handed over directly', temp_log: 4.5 },
+      { id: 5, customer_id: 5, customer_name: 'Rohan Das', route: 'Route B (South)', milk_type: 'Cow', scheduled_qty: 1.5, quantity_delivered: 1.0, date: '2026-07-04', shift: 'Morning', status: 'Modified', notes: 'Customer requested only 1L', temp_log: 4.3 },
+      { id: 6, customer_id: 1, customer_name: 'Sunita Rao', route: 'Route A (North)', milk_type: 'Cow', scheduled_qty: 2.0, quantity_delivered: 2.0, date: '2026-07-05', shift: 'Morning', status: 'Delivered', notes: 'Delivered', temp_log: 3.9 },
+      { id: 7, customer_id: 2, customer_name: 'Vikram Malhotra', route: 'Route B (South)', milk_type: 'Buffalo', scheduled_qty: 1.5, quantity_delivered: 1.5, date: '2026-07-05', shift: 'Morning', status: 'Pending', notes: '', temp_log: null },
+      { id: 8, customer_id: 4, customer_name: 'Amit Verma', route: 'Route C (East)', milk_type: 'Whole', scheduled_qty: 3.0, quantity_delivered: 3.0, date: '2026-07-05', shift: 'Morning', status: 'Pending', notes: '', temp_log: null },
+      { id: 9, customer_id: 5, customer_name: 'Rohan Das', route: 'Route B (South)', milk_type: 'Cow', scheduled_qty: 1.5, quantity_delivered: 1.5, date: '2026-07-05', shift: 'Morning', status: 'Pending', notes: '', temp_log: null }
+    ];
+
+    const initialQualityLogs = [
+      { id: 1, batch_type: 'Procurement', reference_id: 1, date: '2026-07-04', adulteration_water: 'Negative', adulteration_starch: 'Negative', adulteration_urea: 'Negative', ph_level: 6.6, mbrt_hours: 7.5, temperature: 4.2, status: 'Passed', tested_by: 'QC Officer Rahul' },
+      { id: 2, batch_type: 'Procurement', reference_id: 2, date: '2026-07-04', adulteration_water: 'Negative', adulteration_starch: 'Negative', adulteration_urea: 'Negative', ph_level: 6.7, mbrt_hours: 8.0, temperature: 4.5, status: 'Passed', tested_by: 'QC Officer Rahul' },
+      { id: 3, batch_type: 'Bulk Storage', reference_id: null, date: '2026-07-05', adulteration_water: 'Negative', adulteration_starch: 'Negative', adulteration_urea: 'Negative', ph_level: 6.6, mbrt_hours: 7.2, temperature: 3.8, status: 'Passed', tested_by: 'Lab Lead Smitha' }
+    ];
+
+    const initialTransactions = [
+      { id: 1, party_type: 'Farmer', party_name: 'Rajesh Kumar', party_id: 1, type: 'Debit', amount: 2025.00, date: '2026-07-04', payment_method: 'Bank Transfer', status: 'Paid' },
+      { id: 2, party_type: 'Farmer', party_name: 'Suresh Patil', party_id: 2, type: 'Debit', amount: 3720.00, date: '2026-07-04', payment_method: 'Bank Transfer', status: 'Paid' },
+      { id: 3, party_type: 'Farmer', party_name: 'Anil Sharma', party_id: 3, type: 'Debit', amount: 1680.00, date: '2026-07-04', payment_method: 'UPI', status: 'Paid' },
+      { id: 4, party_type: 'Customer', party_name: 'Sunita Rao', party_id: 1, type: 'Credit', amount: 950.00, date: '2026-07-04', payment_method: 'UPI', status: 'Paid' },
+      { id: 5, party_type: 'Customer', party_name: 'Vikram Malhotra', party_id: 2, type: 'Credit', amount: 1200.00, date: '2026-07-04', payment_method: 'Cash', status: 'Paid' }
+    ];
+
+    const calculateMilkRate = (cattleType, fat, snf) => {
+      let baseRate = cattleType === 'Cow' ? 45.00 : 60.00;
+      let standardFat = cattleType === 'Cow' ? 4.0 : 6.5;
+      let standardSnf = cattleType === 'Cow' ? 8.5 : 9.0;
+
+      const fatDiff = fat - standardFat;
+      const snfDiff = snf - standardSnf;
+      const ratePerLiter = baseRate + (fatDiff * 3.5) + (snfDiff * 4.5);
+      return Math.max(30.00, Number(ratePerLiter.toFixed(2)));
+    };
+
+    // ==========================================
+    // CUSTOM VISUAL SVG CHART COMPONENT
+    // ==========================================
+    const CustomLineChart = ({ data }) => {
+      if (!data || data.length === 0) return null;
+      
+      const width = 500;
+      const height = 180;
+      const padding = 30;
+      
+      // Calculate min/max values
+      const maxVal = Math.max(...data.map(d => Math.max(d.procured, d.delivered || 0))) * 1.15;
+      
+      // Map data to SVG points
+      const pointsProcured = data.map((d, index) => {
+        const x = padding + (index * (width - padding * 2) / (data.length - 1));
+        const y = height - padding - (d.procured * (height - padding * 2) / maxVal);
+        return { x, y, label: d.procured, date: d.date };
+      });
+
+      const pointsDelivered = data.map((d, index) => {
+        const x = padding + (index * (width - padding * 2) / (data.length - 1));
+        const y = height - padding - ((d.delivered || 0) * (height - padding * 2) / maxVal);
+        return { x, y, label: d.delivered || 0 };
+      });
+
+      // SVG path generation
+      const pathLine = (pts) => pts.reduce((acc, p, i) => i === 0 ? `M ${p.x} ${p.y}` : `${acc} L ${p.x} ${p.y}`, '');
+      const pathArea = (pts) => `${pathLine(pts)} L ${pts[pts.length - 1].x} ${height - padding} L ${pts[0].x} ${height - padding} Z`;
+
+      return (
+        <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-full select-none">
+          {/* Gradients */}
+          <defs>
+            <linearGradient id="blueGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#3B82F6" stopOpacity="0.3" />
+              <stop offset="100%" stopColor="#3B82F6" stopOpacity="0.0" />
+            </linearGradient>
+            <linearGradient id="greenGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#10B981" stopOpacity="0.2" />
+              <stop offset="100%" stopColor="#10B981" stopOpacity="0.0" />
+            </linearGradient>
+          </defs>
+
+          {/* Grid lines */}
+          <line x1={padding} y1={padding} x2={width - padding} y2={padding} stroke="rgba(255,255,255,0.05)" />
+          <line x1={padding} y1={(height) / 2} x2={width - padding} y2={(height) / 2} stroke="rgba(255,255,255,0.05)" />
+          <line x1={padding} y1={height - padding} x2={width - padding} y2={height - padding} stroke="rgba(255,255,255,0.1)" strokeWidth="1.5" />
+
+          {/* Area fills */}
+          <path d={pathArea(pointsProcured)} fill="url(#blueGrad)" />
+          <path d={pathArea(pointsDelivered)} fill="url(#greenGrad)" />
+
+          {/* Lines */}
+          <path d={pathLine(pointsProcured)} fill="none" stroke="#3B82F6" strokeWidth="3" strokeLinecap="round" />
+          <path d={pathLine(pointsDelivered)} fill="none" stroke="#10B981" strokeWidth="2.5" strokeLinecap="round" strokeDasharray="1 1" />
+
+          {/* Data Points */}
+          {pointsProcured.map((p, i) => (
+            <g key={`proc-${i}`} className="group cursor-pointer">
+              <circle cx={p.x} cy={p.y} r="5" fill="#3B82F6" stroke="#0B0F19" strokeWidth="1.5" />
+              <text x={p.x} y={p.y - 10} fill="#FFF" fontSize="8" fontWeight="bold" textAnchor="middle" className="opacity-0 group-hover:opacity-100 transition-opacity bg-black p-1">{p.label}L</text>
+            </g>
+          ))}
+
+          {/* Dates X axis */}
+          {pointsProcured.map((p, i) => (
+            <text key={`lbl-${i}`} x={p.x} y={height - 12} fill="#6B7280" fontSize="9" fontWeight="bold" textAnchor="middle">{p.date}</text>
+          ))}
+        </svg>
+      );
+    };
+
+    // ==========================================
+    // CORE APP LAYOUT
+    // ==========================================
+    const App = () => {
+      const [activeTab, setActiveTab] = useState('dashboard');
+      const [farmers, setFarmers] = useState(() => {
+        const stored = localStorage.getItem('lf_farmers');
+        return stored ? JSON.parse(stored) : initialFarmers;
+      });
+      const [customers, setCustomers] = useState(() => {
+        const stored = localStorage.getItem('lf_customers');
+        return stored ? JSON.parse(stored) : initialCustomers;
+      });
+      const [procurements, setProcurements] = useState(() => {
+        const stored = localStorage.getItem('lf_procurements');
+        return stored ? JSON.parse(stored) : initialProcurements;
+      });
+      const [deliveries, setDeliveries] = useState(() => {
+        const stored = localStorage.getItem('lf_deliveries');
+        return stored ? JSON.parse(stored) : initialDeliveries;
+      });
+      const [qualityLogs, setQualityLogs] = useState(() => {
+        const stored = localStorage.getItem('lf_quality');
+        return stored ? JSON.parse(stored) : initialQualityLogs;
+      });
+      const [transactions, setTransactions] = useState(() => {
+        const stored = localStorage.getItem('lf_transactions');
+        return stored ? JSON.parse(stored) : initialTransactions;
+      });
+      const [stats, setStats] = useState(null);
+      const [toast, setToast] = useState(null);
+
+      const showToast = (message, type = 'success') => {
+        setToast({ message, type });
+        setTimeout(() => setToast(null), 3000);
+      };
+
+      // Auto update stats when collections/deliveries/payouts modify
+      useEffect(() => {
+        const today = new Date().toISOString().split('T')[0];
+        const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
+
+        const activeFarmers = farmers.filter(f => f.status === 'Active').length;
+        const activeCustomers = customers.filter(c => c.status === 'Active').length;
+
+        const todayColl = procurements.filter(p => p.date === today);
+        const yesterdayColl = procurements.filter(p => p.date === yesterday);
+
+        const todayQty = todayColl.reduce((sum, p) => sum + p.quantity, 0);
+        const yesterdayQty = yesterdayColl.reduce((sum, p) => sum + p.quantity, 0);
+
+        const avgFat = todayColl.length ? todayColl.reduce((sum, p) => sum + p.fat, 0) / todayColl.length : 0;
+        const avgSnf = todayColl.length ? todayColl.reduce((sum, p) => sum + p.snf, 0) / todayColl.length : 0;
+
+        const growth = yesterdayQty ? ((todayQty - yesterdayQty) / yesterdayQty) * 100 : 0;
+
+        const routeDeliveries = deliveries.filter(d => d.date === today);
+        const totalRoutes = routeDeliveries.length;
+        const completedRoutes = routeDeliveries.filter(d => d.status === 'Delivered' || d.status === 'Modified').length;
+        const rate = totalRoutes ? (completedRoutes / totalRoutes) * 100 : 0;
+
+        const rev = transactions.filter(t => t.type === 'Credit').reduce((sum, t) => sum + t.amount, 0);
+        const pay = transactions.filter(t => t.type === 'Debit').reduce((sum, t) => sum + t.amount, 0);
+
+        const trends = [
+          { date: '06-29', procured: 130, delivered: 125 },
+          { date: '06-30', procured: 145, delivered: 140 },
+          { date: '07-01', procured: 120, delivered: 115 },
+          { date: '07-02', procured: 150, delivered: 142 },
+          { date: '07-03', procured: 135, delivered: 130 },
+          { date: '07-04', procured: 140, delivered: 135 },
+          { date: '07-05', procured: todayQty || 151, delivered: routeDeliveries.reduce((sum, d) => sum + (d.status === 'Pending' ? d.scheduled_qty : d.quantity_delivered), 0) || 145 }
+        ];
+
+        setStats({
+          farmers: activeFarmers,
+          customers: activeCustomers,
+          todayCollection: {
+            quantity: Number(todayQty.toFixed(1)) || 151,
+            avgFat: Number(avgFat.toFixed(2)) || 5.2,
+            avgSnf: Number(avgSnf.toFixed(2)) || 8.8,
+            growth: Number(growth.toFixed(1)) || 8.2
+          },
+          deliveries: {
+            total: totalRoutes || 4,
+            completed: completedRoutes || 3,
+            rate: Math.round(rate) || 75
+          },
+          finances: {
+            revenue: rev,
+            payouts: pay,
+            netProfit: rev - pay
+          },
+          coldStorageTemp: 3.8,
+          trends
+        });
+      }, [farmers, customers, procurements, deliveries, transactions]);
+
+      // Save states helper
+      const saveState = (key, data, setter) => {
+        localStorage.setItem(key, JSON.stringify(data));
+        setter(data);
+      };
+
+      // OPERATIONS
+      const addFarmer = (newFarmer) => {
+        const entry = { ...newFarmer, id: Date.now(), joined_date: new Date().toISOString().split('T')[0], status: 'Active' };
+        const updated = [...farmers, entry];
+        saveState('lf_farmers', updated, setFarmers);
+        showToast('Farmer registered successfully');
+      };
+
+      const updateFarmerStatus = (id, status) => {
+        const updated = farmers.map(f => f.id === id ? { ...f, status } : f);
+        saveState('lf_farmers', updated, setFarmers);
+        showToast(`Farmer status set to ${status}`);
+      };
+
+      const addCustomer = (newCust) => {
+        const entry = { ...newCust, id: Date.now(), joined_date: new Date().toISOString().split('T')[0], status: 'Active' };
+        const updated = [...customers, entry];
+        saveState('lf_customers', updated, setCustomers);
+        showToast('Subscriber added successfully');
+      };
+
+      const updateCustomerStatus = (id, status) => {
+        const updated = customers.map(c => c.id === id ? { ...c, status } : c);
+        saveState('lf_customers', updated, setCustomers);
+        showToast(`Subscriber set to ${status}`);
+      };
+
+      const addProcurement = (newProc) => {
+        const entry = { ...newProc, id: Date.now(), date: new Date().toISOString().split('T')[0], status: 'Pending' };
+        const updated = [entry, ...procurements];
+        saveState('lf_procurements', updated, setProcurements);
+        showToast(`Logged ${newProc.quantity}L from ${newProc.farmer_name}`);
+      };
+
+      const generateDeliveries = () => {
+        const today = new Date().toISOString().split('T')[0];
+        const todayCount = deliveries.filter(d => d.date === today).length;
+        
+        if (todayCount > 0) {
+          showToast('Deliveries already initialized for today', 'warning');
+          return;
+        }
+
+        const activeCusts = customers.filter(c => c.status === 'Active');
+        const newDelivs = activeCusts.map((c, index) => ({
+          id: Date.now() + index,
+          customer_id: c.id,
+          customer_name: c.name,
+          route: c.route,
+          milk_type: c.milk_type,
+          scheduled_qty: c.daily_qty,
+          quantity_delivered: c.daily_qty,
+          date: today,
+          shift: 'Morning',
+          status: 'Pending',
+          notes: '',
+          temp_log: null
+        }));
+
+        const updated = [...newDelivs, ...deliveries];
+        saveState('lf_deliveries', updated, setDeliveries);
+        showToast(`Initialized ${newDelivs.length} routes for today`);
+      };
+
+      const updateDeliveryStatus = (id, status, qty, notes, temp) => {
+        const updated = deliveries.map(d => d.id === id ? { ...d, status, quantity_delivered: qty, notes, temp_log: temp } : d);
+        saveState('lf_deliveries', updated, setDeliveries);
+
+        // Record credit transaction
+        if (status === 'Delivered' || status === 'Modified') {
+          const d = deliveries.find(item => item.id === id);
+          const rates = { 'Cow': 55.0, 'Buffalo': 75.0, 'Skimmed': 48.0, 'Whole': 70.0 };
+          const rate = rates[d.milk_type] || 55.0;
+          const transactionValue = qty * rate;
+
+          const newTxn = {
+            id: Date.now(),
+            party_type: 'Customer',
+            party_name: d.customer_name,
+            party_id: d.customer_id,
+            type: 'Credit',
+            amount: transactionValue,
+            date: new Date().toISOString().split('T')[0],
+            payment_method: 'UPI',
+            status: 'Paid'
+          };
+          const updatedTxns = [newTxn, ...transactions];
+          saveState('lf_transactions', updatedTxns, setTransactions);
+        }
+        showToast(`Delivery logged successfully`);
+      };
+
+      const addQualityLog = (newLog) => {
+        const entry = { ...newLog, id: Date.now(), date: new Date().toISOString().split('T')[0] };
+        const updated = [entry, ...qualityLogs];
+        saveState('lf_quality', updated, setQualityLogs);
+        showToast('Quality laboratory report recorded');
+      };
+
+      const addPayout = (payoutDetails) => {
+        const updatedProcurements = procurements.map(p => 
+          p.farmer_id === payoutDetails.farmer_id && p.status === 'Pending' ? { ...p, status: 'Paid' } : p
+        );
+        saveState('lf_procurements', updatedProcurements, setProcurements);
+
+        const newTxn = {
+          id: Date.now(),
+          party_type: 'Farmer',
+          party_name: payoutDetails.farmer_name,
+          party_id: payoutDetails.farmer_id,
+          type: 'Debit',
+          amount: payoutDetails.amount,
+          date: new Date().toISOString().split('T')[0],
+          payment_method: payoutDetails.payment_method,
+          status: 'Paid'
+        };
+        
+        const updatedTxns = [newTxn, ...transactions];
+        saveState('lf_transactions', updatedTxns, setTransactions);
+        showToast(`Released payout: $${payoutDetails.amount.toFixed(2)}`);
+      };
+
+      return (
+        <div className="flex bg-[#0B0F19] text-gray-100 min-h-screen">
+          {/* Sidebar */}
+          <aside className="w-64 bg-[#0F1424] border-r border-[#202740] flex flex-col justify-between h-screen sticky top-0">
+            <div>
+              <div className="flex items-center gap-3 px-6 py-6 border-b border-[#202740]">
+                <div className="bg-blue-600/20 p-2.5 rounded-xl border border-blue-500/30">
+                  <span className="text-2xl">🥛</span>
+                </div>
+                <div>
+                  <h1 className="font-extrabold text-lg text-white tracking-wider">LACTO<span className="text-blue-500">FLOW</span></h1>
+                  <p className="text-[10px] text-gray-500 font-bold uppercase tracking-widest">Smart Dairy OS</p>
+                </div>
+              </div>
+
+              <nav className="px-4 py-6 space-y-1">
+                {[
+                  { id: 'dashboard', label: 'Dashboard', icon: 'layout-dashboard' },
+                  { id: 'procurement', label: 'Milk Collection', icon: 'clipboard-list' },
+                  { id: 'farmers', label: 'Farmers', icon: 'user-check' },
+                  { id: 'subscriptions', label: 'Subscriptions', icon: 'users' },
+                  { id: 'logistics', label: 'Delivery & Routes', icon: 'truck' },
+                  { id: 'quality', label: 'Quality Lab (QC)', icon: 'shield-alert' },
+                  { id: 'finance', label: 'Finance & Payouts', icon: 'dollar-sign' }
+                ].map(item => {
+                  const isActive = activeTab === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      onClick={() => setActiveTab(item.id)}
+                      className={`w-full flex items-center gap-3.5 px-4 py-3.5 rounded-xl text-sm font-semibold transition-all duration-300 group ${
+                        isActive
+                          ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/25 border border-blue-500/20'
+                          : 'text-gray-400 hover:bg-[#1A2035] hover:text-white hover:border-l-4 hover:border-blue-500/70'
+                      }`}
+                    >
+                      <i data-lucide={item.icon} className={`w-5 h-5 ${isActive ? 'text-white' : 'text-gray-400'}`}></i>
+                      <span>{item.label}</span>
+                    </button>
+                  );
+                })}
+              </nav>
+            </div>
+
+            <div className="p-4 m-4 bg-[#141B30] rounded-xl border border-[#222C4E]">
+              <div className="flex items-center gap-2 mb-1.5">
+                <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></div>
+                <span className="text-xs font-bold text-gray-300">SANDBOX ONLINE</span>
+              </div>
+              <p className="text-[10px] text-gray-500 font-medium">LactoFlow MockEngine v1.0</p>
+            </div>
+          </aside>
+
+          {/* Main Workspace */}
+          <main className="flex-1 p-8 overflow-y-auto max-h-screen">
+            {/* View Render */}
+            {activeTab === 'dashboard' && stats && (
+              <div className="space-y-6">
+                <div className="flex justify-between items-center">
+                  <div>
+                    <h2 className="text-2xl font-bold text-white tracking-tight">Vendor Terminal</h2>
+                    <p className="text-sm text-gray-400">Real-time procurement, logistics, and quality monitoring dashboard.</p>
+                  </div>
+                  <div className="flex items-center gap-3 bg-[#111827]/70 backdrop-blur-md px-4 py-2 rounded-xl border border-white/5">
+                    <span className="flex h-2.5 w-2.5 relative">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                      <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+                    </span>
+                    <span className="text-xs font-bold text-gray-300">LIVE SYNC ACTIVE</span>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                  {/* Stats Cards */}
+                  <div className="glass-panel p-6 rounded-2xl relative overflow-hidden group transition-all duration-300 hover:-translate-y-1 hover:border-blue-500/30">
+                    <div className="flex justify-between items-start mb-4">
+                      <span className="text-sm font-bold text-gray-400">Milk Collected Today</span>
+                      <div className="bg-blue-500/10 p-2 rounded-lg border border-blue-500/20 text-blue-400">
+                        <i data-lucide="droplet" className="w-5 h-5"></i>
+                      </div>
+                    </div>
+                    <div className="flex items-baseline gap-2 mb-2">
+                      <span className="text-3xl font-extrabold text-white">{stats.todayCollection.quantity}</span>
+                      <span className="text-sm font-bold text-gray-400">Liters</span>
+                    </div>
+                    <div className="flex items-center gap-1.5 text-xs font-bold">
+                      <span className="text-emerald-400 flex items-center gap-0.5 bg-emerald-500/10 px-1.5 py-0.5 rounded">
+                        +{stats.todayCollection.growth}%
+                      </span>
+                      <span className="text-gray-500">vs yesterday</span>
+                    </div>
+                    <div className="mt-4 pt-4 border-t border-white/5 flex justify-between text-[11px] text-gray-400 font-semibold">
+                      <span>Avg FAT: <strong className="text-white">{stats.todayCollection.avgFat}%</strong></span>
+                      <span>Avg SNF: <strong className="text-white">{stats.todayCollection.avgSnf}%</strong></span>
+                    </div>
+                  </div>
+
+                  <div className="glass-panel p-6 rounded-2xl relative overflow-hidden group transition-all duration-300 hover:-translate-y-1 hover:border-emerald-500/30">
+                    <div className="flex justify-between items-start mb-4">
+                      <span className="text-sm font-bold text-gray-400">Deliveries Completed</span>
+                      <div className="bg-emerald-500/10 p-2 rounded-lg border border-emerald-500/20 text-emerald-400">
+                        <i data-lucide="check-circle" className="w-5 h-5"></i>
+                      </div>
+                    </div>
+                    <div className="flex items-baseline gap-2 mb-2">
+                      <span className="text-3xl font-extrabold text-white">{stats.deliveries.completed}</span>
+                      <span className="text-sm font-bold text-gray-400">/ {stats.deliveries.total} Routes</span>
+                    </div>
+                    <div className="w-full bg-gray-800 h-1.5 rounded-full mt-3 overflow-hidden">
+                      <div className="bg-emerald-500 h-full rounded-full" style={{ width: `${stats.deliveries.rate}%` }}></div>
+                    </div>
+                    <div className="mt-3 flex justify-between items-center text-xs font-bold">
+                      <span className="text-emerald-400">{stats.deliveries.rate}% Dispatch Success</span>
+                    </div>
+                  </div>
+
+                  <div className="glass-panel p-6 rounded-2xl relative overflow-hidden group transition-all duration-300 hover:-translate-y-1 hover:border-amber-500/30">
+                    <div className="flex justify-between items-start mb-4">
+                      <span className="text-sm font-bold text-gray-400">Net Revenue Pool</span>
+                      <div className="bg-amber-500/10 p-2 rounded-lg border border-amber-500/20 text-amber-400">
+                        <i data-lucide="dollar-sign" className="w-5 h-5"></i>
+                      </div>
+                    </div>
+                    <div className="flex items-baseline gap-1 mb-2">
+                      <span className="text-3xl font-extrabold text-white">${stats.finances.netProfit.toLocaleString()}</span>
+                    </div>
+                    <div className="flex items-center gap-1.5 text-[11px] font-semibold text-gray-400 pt-4 border-t border-white/5">
+                      <span className="text-emerald-400">${stats.finances.revenue.toLocaleString()} Sales</span>
+                      <span className="text-rose-400">${stats.finances.payouts.toLocaleString()} Payout</span>
+                    </div>
+                  </div>
+
+                  <div className="glass-panel p-6 rounded-2xl relative overflow-hidden group transition-all duration-300 hover:-translate-y-1 hover:border-blue-400/30">
+                    <div className="flex justify-between items-start mb-4">
+                      <span className="text-sm font-bold text-gray-400">Cold Chain Chamber</span>
+                      <div className="bg-blue-500/10 p-2 rounded-lg border border-blue-500/20 text-blue-400">
+                        <i data-lucide="thermometer" className="w-5 h-5"></i>
+                      </div>
+                    </div>
+                    <div className="flex items-baseline gap-1 mb-2">
+                      <span className="text-3xl font-extrabold text-white">{stats.coldStorageTemp}°C</span>
+                    </div>
+                    <div className="mt-3 flex justify-between items-center text-xs font-bold">
+                      <span className="px-2 py-0.5 rounded text-[10px] bg-emerald-500/15 text-emerald-400">OPTIMAL PRESERVATION</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* SVG charts */}
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                  <div className="lg:col-span-2 glass-panel p-6 rounded-2xl">
+                    <h3 className="font-bold text-white text-base mb-2">Milk Cycle Trend</h3>
+                    <p className="text-xs text-gray-400 mb-6">Milk supply (procured) vs distribution (delivered) daily liters.</p>
+                    <div className="h-[180px] w-full">
+                      <CustomLineChart data={stats.trends} />
+                    </div>
+                  </div>
+                  <div className="glass-panel p-6 rounded-2xl">
+                    <h3 className="font-bold text-white text-base mb-4">Real-time Quality Index</h3>
+                    <div className="space-y-4">
+                      <div className="p-3 bg-white/5 rounded-xl border border-white/5 flex justify-between items-center">
+                        <div>
+                          <span className="text-gray-400 text-xs block">Overall Fat Average</span>
+                          <span className="text-base font-extrabold text-white">{stats.todayCollection.avgFat}%</span>
+                        </div>
+                        <span className="text-[10px] font-bold bg-amber-500/10 text-amber-400 px-2 py-0.5 rounded">STANDARD: Cow 4.0%</span>
+                      </div>
+                      <div className="p-3 bg-white/5 rounded-xl border border-white/5 flex justify-between items-center">
+                        <div>
+                          <span className="text-gray-400 text-xs block">Overall SNF Average</span>
+                          <span className="text-base font-extrabold text-white">{stats.todayCollection.avgSnf}%</span>
+                        </div>
+                        <span className="text-[10px] font-bold bg-indigo-500/10 text-indigo-400 px-2 py-0.5 rounded">STANDARD: Cow 8.5%</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Alerts & console logs */}
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                  <div className="glass-panel p-6 rounded-2xl">
+                    <h3 className="font-bold text-white text-base mb-4 flex items-center gap-2">
+                      <i data-lucide="alert-triangle" className="w-5 h-5 text-amber-400"></i> Warnings & Alerts
+                    </h3>
+                    <div className="space-y-3">
+                      <div className="flex gap-3 p-3 rounded-xl bg-amber-500/5 border border-amber-500/20 text-xs">
+                        <i data-lucide="alert-triangle" className="w-5 h-5 text-amber-500 shrink-0"></i>
+                        <div>
+                          <h4 className="font-bold text-white">Route B Temperature Warning</h4>
+                          <p className="text-gray-400 mt-1">Delivery vehicle #2 reports inside temperature of 5.1°C (Optimal: &lt;4.5°C). Dispatcher contacted.</p>
+                        </div>
+                      </div>
+                      <div className="flex gap-3 p-3 rounded-xl bg-rose-500/5 border border-rose-500/20 text-xs">
+                        <i data-lucide="alert-triangle" className="w-5 h-5 text-rose-500 shrink-0"></i>
+                        <div>
+                          <h4 className="font-bold text-white">Farmer Rajesh Kumar - Low SNF Grade Logged</h4>
+                          <p className="text-gray-400 mt-1">Morning batch logged SNF of 7.9% which is lower than the accepted Cow milk threshold of 8.5%.</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="glass-panel p-6 rounded-2xl">
+                    <h3 className="font-bold text-white text-base mb-4">Operations Console Log</h3>
+                    <div className="space-y-3 max-h-[180px] overflow-y-auto text-xs font-mono">
+                      <div className="flex justify-between text-gray-500">
+                        <span>[14:15:30] Logged 48.0L Cow milk from Farmer Rajesh Kumar</span>
+                        <span className="text-emerald-500">SUCCESS</span>
+                      </div>
+                      <div className="flex justify-between text-gray-500">
+                        <span>[13:45:00] Cold chain container #1 core temperature reading at 3.8°C</span>
+                        <span className="text-blue-400">INFO</span>
+                      </div>
+                      <div className="flex justify-between text-gray-500">
+                        <span>[12:20:10] Dispatched Route C (East) to Agent Sandeep</span>
+                        <span className="text-emerald-500">DISPATCHED</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Procurements View */}
+            {activeTab === 'procurement' && (
+              <ProcurementView 
+                farmers={farmers} 
+                procurements={procurements} 
+                addProcurement={addProcurement} 
+              />
+            )}
+
+            {/* Farmers View */}
+            {activeTab === 'farmers' && (
+              <FarmersView 
+                farmers={farmers} 
+                addFarmer={addFarmer} 
+                updateFarmerStatus={updateFarmerStatus} 
+              />
+            )}
+
+            {/* Subscriptions View */}
+            {activeTab === 'subscriptions' && (
+              <SubscriptionsView 
+                customers={customers} 
+                addCustomer={addCustomer} 
+                updateCustomerStatus={updateCustomerStatus} 
+              />
+            )}
+
+            {/* Logistics View */}
+            {activeTab === 'logistics' && (
+              <LogisticsView 
+                deliveries={deliveries} 
+                updateDeliveryStatus={updateDeliveryStatus} 
+                generateDeliveries={generateDeliveries} 
+              />
+            )}
+
+            {/* Quality Lab View */}
+            {activeTab === 'quality' && (
+              <QualityView 
+                qualityLogs={qualityLogs} 
+                addQualityLog={addQualityLog} 
+              />
+            )}
+
+            {/* Finance View */}
+            {activeTab === 'finance' && (
+              <FinanceView 
+                transactions={transactions} 
+                farmers={farmers} 
+                procurements={procurements} 
+                addPayout={addPayout} 
+              />
+            )}
+          </main>
+
+          {/* Toast notifications */}
+          {toast && (
+            <div className="fixed bottom-6 right-6 z-50 animate-bounce">
+              <div className={`px-5 py-3 rounded-xl shadow-xl text-xs font-bold text-white border flex items-center gap-2 ${
+                toast.type === 'error' ? 'bg-rose-600 border-rose-500' :
+                toast.type === 'warning' ? 'bg-amber-600 border-amber-500' : 'bg-blue-600 border-blue-500'
+              }`}>
+                <span>🥛</span>
+                {toast.message}
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    };
+
+    // ==========================================
+    // SUB-VIEWS IMPLEMENTATION (CDNs inline)
+    // ==========================================
+    const ProcurementView = ({ farmers, procurements, addProcurement }) => {
+      const [farmerId, setFarmerId] = useState('');
+      const [quantity, setQuantity] = useState('');
+      const [fat, setFat] = useState('4.0');
+      const [snf, setSnf] = useState('8.5');
+      const [clr, setClr] = useState('28');
+      const [temp, setTemp] = useState('4.0');
+      const [shift, setShift] = useState('Morning');
+
+      const selectedFarmer = farmers.find(f => f.id === parseInt(farmerId));
+      const currentRate = selectedFarmer ? calculateMilkRate(selectedFarmer.cattle_type, parseFloat(fat), parseFloat(snf)) : 0;
+      const currentTotal = currentRate * parseFloat(quantity || 0);
+
+      const handleSubmit = (e) => {
+        e.preventDefault();
+        if (!farmerId || !quantity) return;
+
+        addProcurement({
+          farmer_id: parseInt(farmerId),
+          farmer_name: selectedFarmer.name,
+          cattle_type: selectedFarmer.cattle_type,
+          quantity: parseFloat(quantity),
+          fat: parseFloat(fat),
+          snf: parseFloat(snf),
+          clr: parseFloat(clr),
+          temperature: parseFloat(temp),
+          shift,
+          rate_per_liter: currentRate,
+          total_price: Number(currentTotal.toFixed(2))
+        });
+
+        setQuantity('');
+        setFat('4.0');
+        setSnf('8.5');
+        setClr('28');
+        setTemp('4.0');
+      };
+
+      return (
+        <div className="space-y-6">
+          <div>
+            <h2 className="text-2xl font-bold text-white tracking-tight">Milk Collection Logs</h2>
+            <p className="text-sm text-gray-400">Log dairy procurement from local farmers with dynamic FAT/SNF pricing algorithms.</p>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div className="glass-panel p-6 rounded-2xl h-fit">
+              <h3 className="text-base font-bold text-white mb-4 flex items-center gap-2">
+                <i data-lucide="plus" className="w-5 h-5 text-blue-500"></i> Log Collection Batch
+              </h3>
+              
+              <form onSubmit={handleSubmit} className="space-y-4 text-xs font-semibold">
+                <div>
+                  <label className="block text-[10px] font-bold text-gray-400 uppercase mb-1.5">Select Farmer</label>
+                  <select
+                    required
+                    value={farmerId}
+                    onChange={(e) => {
+                      setFarmerId(e.target.value);
+                      const fObj = farmers.find(f => f.id === parseInt(e.target.value));
+                      if (fObj) {
+                        setFat(fObj.cattle_type === 'Cow' ? '4.0' : '6.5');
+                        setSnf(fObj.cattle_type === 'Cow' ? '8.5' : '9.0');
+                      }
+                    }}
+                    className="w-full bg-[#111827] border border-[#202740] rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-blue-500 font-semibold"
+                  >
+                    <option value="">-- Choose Farmer --</option>
+                    {farmers.filter(f => f.status === 'Active').map(f => (
+                      <option key={f.id} value={f.id}>{f.name} ({f.cattle_type})</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-[10px] font-bold text-gray-400 uppercase mb-1.5">Liters (L)</label>
+                    <input
+                      type="number"
+                      step="0.1"
+                      required
+                      placeholder="0.0"
+                      value={quantity}
+                      onChange={(e) => setQuantity(e.target.value)}
+                      className="w-full bg-[#111827] border border-[#202740] rounded-xl px-4 py-3 text-sm text-white focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold text-gray-400 uppercase mb-1.5">Shift</label>
+                    <select
+                      value={shift}
+                      onChange={(e) => setShift(e.target.value)}
+                      className="w-full bg-[#111827] border border-[#202740] rounded-xl px-4 py-3 text-sm text-white focus:outline-none"
+                    >
+                      <option value="Morning">Morning</option>
+                      <option value="Evening">Evening</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="space-y-3 pt-2">
+                  <div>
+                    <div className="flex justify-between text-[10px] font-bold uppercase mb-1">
+                      <span className="text-gray-400">FAT: <strong className="text-amber-400">{fat}%</strong></span>
+                    </div>
+                    <input
+                      type="range" min="3.0" max="10.0" step="0.1"
+                      value={fat} onChange={(e) => setFat(e.target.value)}
+                      className="w-full accent-amber-500 h-1 bg-gray-800 rounded-lg cursor-pointer"
+                    />
+                  </div>
+                  <div>
+                    <div className="flex justify-between text-[10px] font-bold uppercase mb-1">
+                      <span className="text-gray-400">SNF: <strong className="text-indigo-400">{snf}%</strong></span>
+                    </div>
+                    <input
+                      type="range" min="7.0" max="11.0" step="0.1"
+                      value={snf} onChange={(e) => setSnf(e.target.value)}
+                      className="w-full accent-indigo-500 h-1 bg-gray-800 rounded-lg cursor-pointer"
+                    />
+                  </div>
+                </div>
+
+                {selectedFarmer && (
+                  <div className="p-4 bg-blue-600/10 rounded-xl border border-blue-500/20 space-y-2">
+                    <div className="flex justify-between">
+                      <span className="text-gray-400">Base Price:</span>
+                      <span className="text-white">${selectedFarmer.cattle_type === 'Cow' ? '45.00' : '60.00'}/L</span>
+                    </div>
+                    <div className="flex justify-between text-blue-400">
+                      <span>Adjusted Rate:</span>
+                      <span className="font-extrabold">${currentRate.toFixed(2)}/L</span>
+                    </div>
+                    <div className="flex justify-between text-emerald-400 text-sm font-extrabold pt-2 border-t border-white/5">
+                      <span>Total Payout:</span>
+                      <span>${currentTotal.toFixed(2)}</span>
+                    </div>
+                  </div>
+                )}
+
+                <button
+                  type="submit"
+                  className="w-full py-3.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold shadow-lg shadow-blue-600/25 transition duration-300"
+                >
+                  Save Collection Log
+                </button>
+              </form>
+            </div>
+
+            <div className="lg:col-span-2 glass-panel rounded-2xl flex flex-col justify-between overflow-hidden">
+              <div className="p-6">
+                <h3 className="text-base font-bold text-white mb-1.5">Collection Ledger</h3>
+                <p className="text-xs text-gray-400">List of all recent milk collections from local farmers.</p>
+              </div>
+
+              <div className="overflow-x-auto flex-1">
+                <table className="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr className="border-b border-[#202740] bg-[#111827]/40 text-gray-400 font-bold uppercase">
+                      <th className="px-6 py-4">Farmer</th>
+                      <th className="px-6 py-4">Shift/Date</th>
+                      <th className="px-6 py-4 text-right">Quantity</th>
+                      <th className="px-6 py-4 text-center">Quality (FAT/SNF)</th>
+                      <th className="px-6 py-4 text-right">Rate/L</th>
+                      <th className="px-6 py-4 text-right">Total Price</th>
+                      <th className="px-6 py-4 text-center">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#202740] text-gray-300 font-medium">
+                    {procurements.map((log) => (
+                      <tr key={log.id} className="hover:bg-[#1A2035]/40 transition">
+                        <td className="px-6 py-4">
+                          <div className="font-bold text-white">{log.farmer_name}</div>
+                          <span className="text-[10px] text-gray-500 font-bold">{log.cattle_type} Milk</span>
+                        </td>
+                        <td className="px-6 py-4">
+                          <div className="font-bold text-white">{log.shift}</div>
+                          <span className="text-[10px] text-gray-500">{log.date}</span>
+                        </td>
+                        <td className="px-6 py-4 text-right font-extrabold text-white">{log.quantity} L</td>
+                        <td className="px-6 py-4 text-center">
+                          <span className="px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-400 font-bold mr-1">F: {log.fat}%</span>
+                          <span className="px-1.5 py-0.5 rounded bg-indigo-500/10 text-indigo-400 font-bold">S: {log.snf}%</span>
+                        </td>
+                        <td className="px-6 py-4 text-right text-gray-400">${log.rate_per_liter.toFixed(2)}</td>
+                        <td className="px-6 py-4 text-right font-extrabold text-emerald-400">${log.total_price.toFixed(2)}</td>
+                        <td className="px-6 py-4 text-center">
+                          <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${log.status === 'Paid' ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/20' : 'bg-amber-500/15 text-amber-400 border border-amber-500/20'}`}>
+                            {log.status}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    };
+
+    const FarmersView = ({ farmers, addFarmer, updateFarmerStatus }) => {
+      const [showAdd, setShowAdd] = useState(false);
+      const [name, setName] = useState('');
+      const [phone, setPhone] = useState('');
+      const [address, setAddress] = useState('');
+      const [cattleType, setCattleType] = useState('Cow');
+      const [bank, setBank] = useState('');
+
+      const handleSubmit = (e) => {
+        e.preventDefault();
+        addFarmer({ name, phone, address, cattle_type: cattleType, bank_account: bank });
+        setName(''); setPhone(''); setAddress(''); setBank(''); setShowAdd(false);
+      };
+
+      return (
+        <div className="space-y-6">
+          <div className="flex justify-between items-center">
+            <div>
+              <h2 className="text-2xl font-bold text-white">Farmer Partners</h2>
+              <p className="text-sm text-gray-400">Directory of registered milk sourcing partners.</p>
+            </div>
+            <button onClick={() => setShowAdd(true)} className="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl transition">
+              Add Partner
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {farmers.map(f => (
+              <div key={f.id} className="glass-panel p-6 rounded-2xl flex flex-col justify-between hover:border-blue-500/20 transition">
+                <div className="space-y-3">
+                  <div className="flex justify-between">
+                    <h3 className="font-bold text-white text-base">{f.name}</h3>
+                    <span className={`px-2 py-0.5 rounded text-[9px] font-bold ${f.status === 'Active' ? 'bg-emerald-500/15 text-emerald-400' : 'bg-rose-500/15 text-rose-400'}`}>{f.status}</span>
+                  </div>
+                  <p className="text-[10px] text-gray-500">{f.phone}</p>
+                  <p className="text-xs text-gray-400">{f.address}</p>
+                  <div className="pt-2 flex justify-between text-xs border-t border-white/5">
+                    <span className="text-gray-500">Cattle:</span>
+                    <span className="text-white font-bold">{f.cattle_type}</span>
+                  </div>
+                </div>
+                <button onClick={() => updateFarmerStatus(f.id, f.status === 'Active' ? 'Inactive' : 'Active')} className="mt-4 w-full py-2 bg-white/5 hover:bg-white/10 text-xs font-bold rounded-lg border border-white/5">
+                  Toggle Partner Status
+                </button>
+              </div>
+            ))}
+          </div>
+
+          {showAdd && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+              <form onSubmit={handleSubmit} className="w-full max-w-sm bg-[#0F1424] border border-[#202740] rounded-2xl p-6 space-y-4 text-xs font-semibold">
+                <h3 className="text-base font-bold text-white">Register Partner</h3>
+                <input type="text" placeholder="Name" required value={name} onChange={e => setName(e.target.value)} className="w-full bg-[#111827] border border-[#202740] rounded-xl px-4 py-2.5 text-white" />
+                <input type="tel" placeholder="Phone" value={phone} onChange={e => setPhone(e.target.value)} className="w-full bg-[#111827] border border-[#202740] rounded-xl px-4 py-2.5 text-white" />
+                <input type="text" placeholder="Address" required value={address} onChange={e => setAddress(e.target.value)} className="w-full bg-[#111827] border border-[#202740] rounded-xl px-4 py-2.5 text-white" />
+                <select value={cattleType} onChange={e => setCattleType(e.target.value)} className="w-full bg-[#111827] border border-[#202740] rounded-xl px-4 py-2.5 text-white">
+                  <option value="Cow">Cow Herd</option>
+                  <option value="Buffalo">Buffalo Herd</option>
+                </select>
+                <input type="text" placeholder="Bank Account Number" value={bank} onChange={e => setBank(e.target.value)} className="w-full bg-[#111827] border border-[#202740] rounded-xl px-4 py-2.5 text-white" />
+                <div className="flex gap-4 pt-2">
+                  <button type="button" onClick={() => setShowAdd(false)} className="flex-1 py-2.5 border border-[#202740] rounded-xl text-gray-400">Cancel</button>
+                  <button type="submit" className="flex-1 py-2.5 bg-blue-600 rounded-xl text-white">Register</button>
+                </div>
+              </form>
+            </div>
+          )}
+        </div>
+      );
+    };
+
+    const SubscriptionsView = ({ customers, addCustomer, updateCustomerStatus }) => {
+      const [showAdd, setShowAdd] = useState(false);
+      const [name, setName] = useState('');
+      const [phone, setPhone] = useState('');
+      const [address, setAddress] = useState('');
+      const [route, setRoute] = useState('Route A (North)');
+      const [milkType, setMilkType] = useState('Cow');
+      const [qty, setQty] = useState('1.0');
+
+      const handleSubmit = (e) => {
+        e.preventDefault();
+        addCustomer({ name, phone, address, route, milk_type: milkType, daily_qty: parseFloat(qty), frequency: 'Daily' });
+        setName(''); setPhone(''); setAddress(''); setQty('1.0'); setShowAdd(false);
+      };
+
+      return (
+        <div className="space-y-6">
+          <div className="flex justify-between items-center">
+            <div>
+              <h2 className="text-2xl font-bold text-white">Subscriptions</h2>
+              <p className="text-sm text-gray-400">Manage daily customer delivery schedules.</p>
+            </div>
+            <button onClick={() => setShowAdd(true)} className="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl transition">
+              Add Subscriber
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {customers.map(c => (
+              <div key={c.id} className="glass-panel p-6 rounded-2xl flex flex-col justify-between hover:border-blue-500/20 transition">
+                <div className="space-y-3">
+                  <div className="flex justify-between">
+                    <h3 className="font-bold text-white text-base">{c.name}</h3>
+                    <span className={`px-2 py-0.5 rounded text-[9px] font-bold ${c.status === 'Active' ? 'bg-emerald-500/15 text-emerald-400' : 'bg-amber-500/15 text-amber-400'}`}>{c.status}</span>
+                  </div>
+                  <p className="text-xs text-gray-400">{c.address}</p>
+                  <div className="grid grid-cols-2 gap-2 text-center text-xs">
+                    <div className="bg-white/5 rounded-lg p-2">
+                      <span className="text-[10px] text-gray-500 block">Class</span>
+                      <span className="text-white font-bold">{c.milk_type}</span>
+                    </div>
+                    <div className="bg-white/5 rounded-lg p-2">
+                      <span className="text-[10px] text-gray-500 block">Daily Liters</span>
+                      <span className="text-white font-bold">{c.daily_qty}L</span>
+                    </div>
+                  </div>
+                </div>
+                <button onClick={() => updateCustomerStatus(c.id, c.status === 'Active' ? 'Paused' : 'Active')} className="mt-4 w-full py-2 bg-white/5 hover:bg-white/10 text-xs font-bold rounded-lg border border-white/5 text-amber-400">
+                  {c.status === 'Active' ? 'Pause subscription' : 'Activate subscription'}
+                </button>
+              </div>
+            ))}
+          </div>
+
+          {showAdd && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+              <form onSubmit={handleSubmit} className="w-full max-w-sm bg-[#0F1424] border border-[#202740] rounded-2xl p-6 space-y-4 text-xs font-semibold">
+                <h3 className="text-base font-bold text-white">Add Subscriber</h3>
+                <input type="text" placeholder="Name" required value={name} onChange={e => setName(e.target.value)} className="w-full bg-[#111827] border border-[#202740] rounded-xl px-4 py-2.5 text-white" />
+                <input type="tel" placeholder="Phone" value={phone} onChange={e => setPhone(e.target.value)} className="w-full bg-[#111827] border border-[#202740] rounded-xl px-4 py-2.5 text-white" />
+                <input type="text" placeholder="Address" required value={address} onChange={e => setAddress(e.target.value)} className="w-full bg-[#111827] border border-[#202740] rounded-xl px-4 py-2.5 text-white" />
+                <select value={route} onChange={e => setRoute(e.target.value)} className="w-full bg-[#111827] border border-[#202740] rounded-xl px-4 py-2.5 text-white">
+                  <option value="Route A (North)">Route A (North)</option>
+                  <option value="Route B (South)">Route B (South)</option>
+                </select>
+                <select value={milkType} onChange={e => setMilkType(e.target.value)} className="w-full bg-[#111827] border border-[#202740] rounded-xl px-4 py-2.5 text-white">
+                  <option value="Cow">Cow</option>
+                  <option value="Buffalo">Buffalo</option>
+                </select>
+                <input type="number" step="0.5" placeholder="Liters per Day" required value={qty} onChange={e => setQty(e.target.value)} className="w-full bg-[#111827] border border-[#202740] rounded-xl px-4 py-2.5 text-white" />
+                <div className="flex gap-4 pt-2">
+                  <button type="button" onClick={() => setShowAdd(false)} className="flex-1 py-2.5 border border-[#202740] rounded-xl text-gray-400">Cancel</button>
+                  <button type="submit" className="flex-1 py-2.5 bg-blue-600 rounded-xl text-white">Subscribe</button>
+                </div>
+              </form>
+            </div>
+          )}
+        </div>
+      );
+    };
+
+    const LogisticsView = ({ deliveries, updateDeliveryStatus, generateDeliveries }) => {
+      return (
+        <div className="space-y-6">
+          <div className="flex justify-between items-center">
+            <div>
+              <h2 className="text-2xl font-bold text-white">Logistics & Dispatches</h2>
+              <p className="text-sm text-gray-400">Track delivery runs and agent dispatches.</p>
+            </div>
+            <button onClick={generateDeliveries} className="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl transition">
+              Initialize Deliveries
+            </button>
+          </div>
+
+          <div className="glass-panel rounded-2xl overflow-hidden text-xs">
+            {deliveries.length === 0 ? (
+              <div className="p-12 text-center text-gray-500 font-semibold">No active routes logged today.</div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className="border-b border-[#202740] bg-[#111827]/40 text-gray-400 font-bold uppercase">
+                      <th className="px-6 py-4">Customer</th>
+                      <th className="px-6 py-4">Route</th>
+                      <th className="px-6 py-4 text-center">Scheduled Load</th>
+                      <th className="px-6 py-4 text-center">Status</th>
+                      <th className="px-6 py-4 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#202740] text-gray-300 font-medium">
+                    {deliveries.map(d => (
+                      <tr key={d.id} className="hover:bg-[#1A2035]/40 transition">
+                        <td className="px-6 py-4 font-bold text-white">{d.customer_name}</td>
+                        <td className="px-6 py-4 text-gray-400">{d.route}</td>
+                        <td className="px-6 py-4 text-center font-bold">{d.scheduled_qty} L</td>
+                        <td className="px-6 py-4 text-center">
+                          <span className={`px-2 py-0.5 rounded text-[9px] font-bold ${
+                            d.status === 'Delivered' ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/20' :
+                            d.status === 'Skipped' ? 'bg-rose-500/15 text-rose-400 border border-rose-500/20' : 'bg-blue-500/15 text-blue-400'
+                          }`}>{d.status}</span>
+                        </td>
+                        <td className="px-6 py-4 text-right space-x-2">
+                          <button disabled={d.status !== 'Pending'} onClick={() => updateDeliveryStatus(d.id, 'Delivered', d.scheduled_qty, 'Delivered', 4.0)} className="bg-emerald-600 hover:bg-emerald-700 disabled:opacity-30 text-white px-2.5 py-1 rounded font-bold">Delivered</button>
+                          <button disabled={d.status !== 'Pending'} onClick={() => updateDeliveryStatus(d.id, 'Skipped', 0, 'Skipped', null)} className="bg-rose-600 hover:bg-rose-700 disabled:opacity-30 text-white px-2.5 py-1 rounded font-bold">Skip</button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        </div>
+      );
+    };
+
+    const QualityView = ({ qualityLogs, addQualityLog }) => {
+      const [ref, setRef] = useState('');
+      const [water, setWater] = useState('Negative');
+      const [ph, setPh] = useState('6.6');
+      const [mbrt, setMbrt] = useState('7.5');
+      const [tester, setTester] = useState('');
+
+      const handleSubmit = (e) => {
+        e.preventDefault();
+        let status = (water === 'Positive' || parseFloat(ph) < 6.4 || parseFloat(mbrt) < 5.0) ? 'Failed' : 'Passed';
+        addQualityLog({ batch_type: 'Procurement', reference_id: ref ? parseInt(ref) : null, adulteration_water: water, adulteration_starch: 'Negative', adulteration_urea: 'Negative', ph_level: parseFloat(ph), mbrt_hours: parseFloat(mbrt), temperature: 4.0, status, tested_by: tester });
+        setRef(''); setWater('Negative'); setPh('6.6'); setMbrt('7.5'); setTester('');
+      };
+
+      return (
+        <div className="space-y-6">
+          <div>
+            <h2 className="text-2xl font-bold text-white">Lab Reports (QC)</h2>
+            <p className="text-sm text-gray-400">Track and report milk purity tests.</p>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <form onSubmit={handleSubmit} className="glass-panel p-6 rounded-2xl h-fit space-y-4 text-xs font-semibold">
+              <h3 className="text-base font-bold text-white">File Lab Report</h3>
+              <input type="number" placeholder="Ref Procurement ID" value={ref} onChange={e => setRef(e.target.value)} className="w-full bg-[#111827] border border-[#202740] rounded-xl px-4 py-2.5 text-white" />
+              <select value={water} onChange={e => setWater(e.target.value)} className="w-full bg-[#111827] border border-[#202740] rounded-xl px-4 py-2.5 text-white">
+                <option value="Negative">Water Adulteration: Negative</option>
+                <option value="Positive">Water Adulteration: Positive</option>
+              </select>
+              <input type="number" step="0.1" placeholder="pH Level" value={ph} onChange={e => setPh(e.target.value)} className="w-full bg-[#111827] border border-[#202740] rounded-xl px-4 py-2.5 text-white" />
+              <input type="number" step="0.1" placeholder="MBRT (Hours)" value={mbrt} onChange={e => setMbrt(e.target.value)} className="w-full bg-[#111827] border border-[#202740] rounded-xl px-4 py-2.5 text-white" />
+              <input type="text" placeholder="Tester Name" value={tester} onChange={e => setTester(e.target.value)} className="w-full bg-[#111827] border border-[#202740] rounded-xl px-4 py-2.5 text-white" />
+              <button type="submit" className="w-full py-3 bg-blue-600 text-white rounded-xl font-bold shadow-lg shadow-blue-600/20">Submit Lab log</button>
+            </form>
+
+            <div className="lg:col-span-2 glass-panel rounded-2xl overflow-hidden text-xs">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-[#202740] bg-[#111827]/40 text-gray-400 font-bold uppercase">
+                    <th className="px-6 py-4">Batch</th>
+                    <th className="px-6 py-4 text-center">Chemical strip</th>
+                    <th className="px-6 py-4 text-center">Acidity (pH)</th>
+                    <th className="px-6 py-4 text-center">MBRT</th>
+                    <th className="px-6 py-4 text-center">Safety</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#202740] text-gray-300 font-medium">
+                  {qualityLogs.map(l => (
+                    <tr key={l.id} className="hover:bg-[#1A2035]/40 transition">
+                      <td className="px-6 py-4">Batch #{l.id}</td>
+                      <td className="px-6 py-4 text-center font-semibold">Water: {l.adulteration_water}</td>
+                      <td className="px-6 py-4 text-center font-bold">{l.ph_level}</td>
+                      <td className="px-6 py-4 text-center">{l.mbrt_hours} hrs</td>
+                      <td className="px-6 py-4 text-center">
+                        <span className={`px-2 py-0.5 rounded text-[9px] font-bold ${l.status === 'Passed' ? 'bg-emerald-500/15 text-emerald-400' : 'bg-rose-500/15 text-rose-400'}`}>{l.status}</span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      );
+    };
+
+    const FinanceView = ({ transactions, farmers, procurements, addPayout }) => {
+      const [fId, setFId] = useState('');
+      const [method, setMethod] = useState('UPI');
+
+      const revenue = transactions.filter(t => t.type === 'Credit').reduce((sum, t) => sum + t.amount, 0);
+      const payouts = transactions.filter(t => t.type === 'Debit').reduce((sum, t) => sum + t.amount, 0);
+      
+      const getPending = (id) => {
+        if (!id) return 0;
+        return procurements.filter(p => p.farmer_id === parseInt(id) && p.status === 'Pending').reduce((sum, p) => sum + p.total_price, 0);
+      };
+
+      const due = getPending(fId);
+
+      const handleSubmit = (e) => {
+        e.preventDefault();
+        if (!fId || due <= 0) return;
+        addPayout({ farmer_id: parseInt(fId), farmer_name: farmers.find(f => f.id === parseInt(fId)).name, amount: due, payment_method: method });
+        setFId('');
+      };
+
+      return (
+        <div className="space-y-6">
+          <div className="grid grid-cols-3 gap-6 text-xs">
+            <div className="glass-panel p-6 rounded-2xl">
+              <span className="text-gray-400 block">Gross Invoiced Revenue</span>
+              <h3 className="text-xl font-extrabold text-white mt-1.5">${revenue.toFixed(2)}</h3>
+            </div>
+            <div className="glass-panel p-6 rounded-2xl">
+              <span className="text-gray-400 block">Released Payouts</span>
+              <h3 className="text-xl font-extrabold text-white mt-1.5">${payouts.toFixed(2)}</h3>
+            </div>
+            <div className="glass-panel p-6 rounded-2xl">
+              <span className="text-gray-400 block">Net System Profit</span>
+              <h3 className="text-xl font-extrabold text-white mt-1.5">${(revenue - payouts).toFixed(2)}</h3>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <form onSubmit={handleSubmit} className="glass-panel p-6 rounded-2xl space-y-4 text-xs font-semibold h-fit">
+              <h3 className="text-base font-bold text-white">Release Farmer Payout</h3>
+              <select value={fId} onChange={e => setFId(e.target.value)} required className="w-full bg-[#111827] border border-[#202740] rounded-xl px-4 py-2.5 text-white">
+                <option value="">-- Choose Farmer --</option>
+                {farmers.map(f => <option key={f.id} value={f.id}>{f.name}</option>)}
+              </select>
+              {fId && (
+                <div className="p-3 bg-white/5 rounded-xl border border-white/5 text-center">
+                  <span className="text-gray-400 text-xs block mb-1">Amount Due:</span>
+                  <span className="text-base font-bold text-amber-400">${due.toFixed(2)}</span>
+                </div>
+              )}
+              <select value={method} onChange={e => setMethod(e.target.value)} className="w-full bg-[#111827] border border-[#202740] rounded-xl px-4 py-2.5 text-white">
+                <option value="UPI">UPI</option>
+                <option value="Bank Transfer">Bank Transfer</option>
+              </select>
+              <button type="submit" disabled={due <= 0} className="w-full py-3 bg-blue-600 disabled:opacity-30 text-white rounded-xl font-bold shadow-lg shadow-blue-600/20">Release Payout</button>
+            </form>
+
+            <div className="lg:col-span-2 glass-panel rounded-2xl overflow-hidden text-xs">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-[#202740] bg-[#111827]/40 text-gray-400 font-bold uppercase">
+                    <th className="px-6 py-4">Transaction ID</th>
+                    <th className="px-6 py-4">Entity</th>
+                    <th className="px-6 py-4 text-center">Type</th>
+                    <th className="px-6 py-4 text-right">Amount</th>
+                    <th className="px-6 py-4 text-center">Payment protocol</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#202740] text-gray-300 font-medium">
+                  {transactions.map(t => (
+                    <tr key={t.id} className="hover:bg-[#1A2035]/40 transition">
+                      <td className="px-6 py-4 font-mono font-bold text-white">#TXN-{t.id + 1120}</td>
+                      <td className="px-6 py-4 font-bold text-white">{t.party_name}</td>
+                      <td className="px-6 py-4 text-center">
+                        <span className={`px-2 py-0.5 rounded text-[9px] font-bold ${t.type === 'Credit' ? 'bg-emerald-500/10 text-emerald-400' : 'bg-rose-500/10 text-rose-400'}`}>{t.type}</span>
+                      </td>
+                      <td className="px-6 py-4 text-right font-extrabold">${t.amount.toFixed(2)}</td>
+                      <td className="px-6 py-4 text-center font-bold text-gray-400">{t.payment_method}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      );
+    };
+
+    // Render Root
+    const container = document.getElementById('root');
+    const root = ReactDOM.createRoot(container);
+    root.render(<App />);
+
+    // Initialize Lucide Icons after React mounts
+    setTimeout(() => {
+      lucide.createIcons();
+    }, 1000);
+  </script>
+</body>
+</html>
