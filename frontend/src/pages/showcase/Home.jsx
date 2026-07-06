@@ -1,27 +1,42 @@
 import React from 'react';
 import { ShieldCheck, Truck, BarChart3, ChevronRight, Cpu, CloudLightning, Award, CheckCircle, Quote } from 'lucide-react';
+import heroBg from '../../assets/hero-bg.png';
+import cowImg from '../../assets/images/cow.png';
+import buffaloImg from '../../assets/images/buffalo.png';
 
 const Home = ({ navigate }) => {
   return (
     <div className="relative text-slate-800 min-h-screen overflow-hidden text-xs">
       {/* Background Gradient Halos (Soft light blue and indigo) */}
-      <div className="absolute top-1/4 left-1/4 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-blue-100/40 rounded-full blur-[100px] pointer-events-none"></div>
-      <div className="absolute bottom-1/4 right-1/4 translate-x-1/2 translate-y-1/2 w-[500px] h-[500px] bg-indigo-100/30 rounded-full blur-[100px] pointer-events-none"></div>
+      <div className="absolute top-1/4 left-1/4 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-blue-100/30 rounded-full blur-[100px] pointer-events-none"></div>
+      <div className="absolute bottom-1/4 right-1/4 translate-x-1/2 translate-y-1/2 w-[500px] h-[500px] bg-indigo-100/25 rounded-full blur-[100px] pointer-events-none"></div>
 
       {/* Hero Section */}
-      <section className="max-w-6xl mx-auto px-6 pt-24 pb-20 text-center relative z-10 space-y-8">
+      <section
+        className="w-full px-0 py-0 text-center relative z-10 overflow-hidden"
+        style={{
+          backgroundImage: `url(${heroBg})`,
+          backgroundSize: 'cover',
+          backgroundPosition: 'center top',
+          backgroundRepeat: 'no-repeat',
+          height: '100vh',
+        }}
+      >
+        <div className="absolute inset-0 bg-slate-950/70" />
+        <div className="relative z-10 flex flex-col items-center justify-start h-full px-6 pt-52 space-y-4">
         {/* Release Pill Badge */}
         <div className="inline-flex items-center gap-2 bg-blue-50 border border-blue-100 px-4 py-1.5 rounded-full text-[10px] font-bold text-blue-600 tracking-wider uppercase animate-fade-in shadow-sm">
           <Cpu className="w-3.5 h-3.5" /> MilkFlow Smart Dairy Network India
         </div>
 
         {/* Hero Title */}
-        <h1 className="text-4xl md:text-6xl font-extrabold text-slate-900 tracking-tight leading-[1.1] max-w-4xl mx-auto">
-          Pure Desi Milk Delivered Daily to Your Home in <span className="bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">Hyderabad</span>
+        <h1 className="text-4xl md:text-6xl font-extrabold text-white tracking-tight leading-tight max-w-4xl mx-auto">
+          <span className="block">Fresh Milk Delivered daily</span>
+          <span className="block">to your doorstep in <span className="bg-gradient-to-r from-blue-400 to-cyan-300 bg-clip-text text-transparent">Kakinada</span></span>
         </h1>
 
-        <p className="text-sm text-slate-500 max-w-2xl mx-auto leading-relaxed font-semibold">
-          Get farm-fresh A2 cow milk and high-fat buffalo milk directly from Hyderabad's rural cooperatives. Monitored for cold chain logistics and chemical purity.
+        <p className="text-sm text-slate-100 max-w-2xl mx-auto leading-relaxed font-semibold">
+          Get farm-fresh cow milk and high-fat buffalo milk directly in Kakinada.
         </p>
 
         {/* Hero CTAs */}
@@ -40,14 +55,15 @@ const Home = ({ navigate }) => {
             Explore Tech Specs
           </button>
         </div>
+      </div>
       </section>
 
       {/* Metrics Section */}
       <section className="max-w-6xl mx-auto px-6 py-12 relative z-10">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
           {[
-            { value: '4.5 Lakh+ Liters', label: 'Milk Procured Daily', icon: CloudLightning, color: 'text-blue-600', bg: 'bg-blue-50 border border-blue-100/50' },
-            { value: '3,500+ Farmers', label: 'Cooperative Network', icon: ShieldCheck, color: 'text-emerald-600', bg: 'bg-emerald-50 border border-emerald-100/50' },
+            { value: '500+ Liters', label: 'Milk Procured Daily', icon: CloudLightning, color: 'text-blue-600', bg: 'bg-blue-50 border border-blue-100/50' },
+            { value: '500+ Farmers', label: 'Cooperative Network', icon: ShieldCheck, color: 'text-emerald-600', bg: 'bg-emerald-50 border border-emerald-100/50' },
             { value: '99.8%', label: 'Cold-Chain Integrity Rate', icon: Truck, color: 'text-indigo-600', bg: 'bg-indigo-50 border border-indigo-100/50' },
             { value: 'Instant Payout', label: 'FAT/SNF Bank Settlements', icon: BarChart3, color: 'text-amber-600', bg: 'bg-amber-50 border border-amber-100/50' },
           ].map((metric, idx) => {
@@ -119,13 +135,13 @@ const Home = ({ navigate }) => {
           
           <div className="grid grid-cols-2 gap-4">
             <div className="glass-panel p-6 rounded-2xl bg-gradient-to-br from-blue-50/50 to-white">
-              <span className="text-3xl block mb-2">🐄</span>
-              <h4 className="font-extrabold text-slate-950 mb-1">A2 Desi Cow</h4>
+              <img src={cowImg} alt="Cow Milk" className="w-full h-32 object-cover rounded-2xl mb-4" />
+              <h4 className="font-extrabold text-slate-950 mb-1">Cow Milk</h4>
               <p className="text-slate-400 text-[10px] font-medium leading-relaxed">Sourced from native Gir & Sahiwal breeds.</p>
             </div>
             <div className="glass-panel p-6 rounded-2xl bg-gradient-to-br from-indigo-50/50 to-white">
-              <span className="text-3xl block mb-2">🐃</span>
-              <h4 className="font-extrabold text-slate-950 mb-1">Murrah Buffalo</h4>
+              <img src={buffaloImg} alt="Pure Buffalo Milk" className="w-full h-32 object-cover rounded-2xl mb-4" />
+              <h4 className="font-extrabold text-slate-950 mb-1">Pure Buffalo Milk</h4>
               <p className="text-slate-400 text-[10px] font-medium leading-relaxed">High fat (up to 7.5% FAT) creamy buffalo milk.</p>
             </div>
             <div className="glass-panel p-6 rounded-2xl bg-gradient-to-br from-amber-50/50 to-white col-span-2">

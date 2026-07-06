@@ -4,6 +4,32 @@ import {
   Play, Pause, Plus, CheckCircle, Download, RefreshCw 
 } from 'lucide-react';
 
+const FALLBACK_PRODUCTS = [
+  { _id: '1', name: 'A2 Desi Cow Milk', price: 65.00, description: 'Pasteurized organic milk', category: 'Milk', image: '🐄' },
+  { _id: '2', name: 'Rich Buffalo Milk', price: 80.00, description: 'High fat buffalo milk', category: 'Milk', image: '🐃' },
+  { _id: '3', name: 'Skimmed Diet Milk', price: 50.00, description: 'Zero fat diet milk', category: 'Milk', image: '🥛' }
+];
+
+const FALLBACK_SUBSCRIPTIONS = [
+  { _id: 'sub1', dailyQty: 1.0, frequency: 'Daily', status: 'Active', productId: { _id: '1', name: 'A2 Desi Cow Milk', price: 65.00 } }
+];
+
+const FALLBACK_ORDERS = [
+  { _id: 'ord1', totalAmount: 130.00, status: 'Completed', paymentStatus: 'Paid', date: '2026-07-04', items: [{ name: 'A2 Desi Cow Milk', price: 65.00, qty: 2 }] }
+];
+
+const normalizeArray = (value, fallback = []) => {
+  if (Array.isArray(value)) return value;
+  if (value && typeof value === 'object') {
+    if (Array.isArray(value.data)) return value.data;
+    if (Array.isArray(value.products)) return value.products;
+    if (Array.isArray(value.subscriptions)) return value.subscriptions;
+    if (Array.isArray(value.orders)) return value.orders;
+    if (Array.isArray(value.items)) return value.items;
+  }
+  return fallback;
+};
+
 const CustomerDashboard = ({ user, showToast }) => {
   const [activeTab, setActiveTab] = useState('shop');
   const [products, setProducts] = useState([]);
@@ -26,15 +52,11 @@ const CustomerDashboard = ({ user, showToast }) => {
   const fetchProducts = async () => {
     try {
       const res = await fetch('/api/products');
+      if (!res.ok) throw new Error('Unable to fetch products');
       const data = await res.json();
-      setProducts(data);
+      setProducts(normalizeArray(data, FALLBACK_PRODUCTS));
     } catch (err) {
-      // Fallback products in Rupees
-      setProducts([
-        { _id: '1', name: 'A2 Desi Cow Milk', price: 65.00, description: 'Pasteurized organic milk', category: 'Milk', image: '🐄' },
-        { _id: '2', name: 'Rich Buffalo Milk', price: 80.00, description: 'High fat buffalo milk', category: 'Milk', image: '🐃' },
-        { _id: '3', name: 'Skimmed Diet Milk', price: 50.00, description: 'Zero fat diet milk', category: 'Milk', image: '🥛' }
-      ]);
+      setProducts(FALLBACK_PRODUCTS);
     }
   };
 
@@ -44,12 +66,11 @@ const CustomerDashboard = ({ user, showToast }) => {
       const res = await fetch('/api/subscriptions', {
         headers: { 'Authorization': `Bearer ${token}` }
       });
+      if (!res.ok) throw new Error('Unable to fetch subscriptions');
       const data = await res.json();
-      setSubscriptions(data);
+      setSubscriptions(normalizeArray(data, FALLBACK_SUBSCRIPTIONS));
     } catch (err) {
-      setSubscriptions([
-        { _id: 'sub1', dailyQty: 1.0, frequency: 'Daily', status: 'Active', productId: { _id: '1', name: 'A2 Desi Cow Milk', price: 65.00 } }
-      ]);
+      setSubscriptions(FALLBACK_SUBSCRIPTIONS);
     }
   };
 
@@ -59,12 +80,11 @@ const CustomerDashboard = ({ user, showToast }) => {
       const res = await fetch('/api/orders', {
         headers: { 'Authorization': `Bearer ${token}` }
       });
+      if (!res.ok) throw new Error('Unable to fetch orders');
       const data = await res.json();
-      setOrders(data);
+      setOrders(normalizeArray(data, FALLBACK_ORDERS));
     } catch (err) {
-      setOrders([
-        { _id: 'ord1', totalAmount: 130.00, status: 'Completed', paymentStatus: 'Paid', date: '2026-07-04', items: [{ name: 'A2 Desi Cow Milk', price: 65.00, qty: 2 }] }
-      ]);
+      setOrders(FALLBACK_ORDERS);
     }
   };
 
@@ -190,19 +210,21 @@ const CustomerDashboard = ({ user, showToast }) => {
   };
 
   const downloadInvoice = (order) => {
+    const items = Array.isArray(order?.items) ? order.items : [];
+    const totalAmount = Number(order?.totalAmount ?? 0);
     const text = `
 -------------------------------------------
           MILKFLOW COOPERATIVE INVOICE
 -------------------------------------------
-Order ID: ${order._id}
-Date: ${order.date || new Date().toISOString().split('T')[0]}
-Customer: ${user.name}
-Email: ${user.email}
+Order ID: ${order?._id || 'N/A'}
+Date: ${order?.date || new Date().toISOString().split('T')[0]}
+Customer: ${user?.name || 'Customer'}
+Email: ${user?.email || 'N/A'}
 -------------------------------------------
 Items Purchased:
-${order.items.map(item => `- ${item.name} x${item.qty} : ₹${(item.price * item.qty).toFixed(2)}`).join('\n')}
+${items.map(item => `- ${item?.name || 'Milk Item'} x${item?.qty || 1} : ₹${((item?.price || 0) * (item?.qty || 1)).toFixed(2)}`).join('\n')}
 -------------------------------------------
-Total Paid: ₹${order.totalAmount.toFixed(2)}
+Total Paid: ₹${totalAmount.toFixed(2)}
 Payment Status: PAID via Wallet
 -------------------------------------------
 Thank you for supporting regional dairy farmers!
