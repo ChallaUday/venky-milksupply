@@ -27,11 +27,11 @@ const Contact = () => {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
         <div className="space-y-6">
           <div className="glass-panel p-6 rounded-3xl space-y-4">
-            <h3 className="text-base font-extrabold text-slate-900">Cooperative Head Office</h3>
+            <h3 className="text-base font-extrabold text-slate-900">Address</h3>
             <p className="text-slate-500 text-xs font-semibold leading-relaxed">
-              MilkFlow Enterprise Solutions Ltd.<br />
-              Logistics Center, Route A, North Zone.<br />
-              Support: support@milkflow.com
+              M Natural Dairy Farms, near Market,<br />
+              533434, Vetlaplem, Kakinada district,<br />
+              Samralkotata mandal.
             </p>
           </div>
 
@@ -42,11 +42,18 @@ const Contact = () => {
             </div>
             <div className="flex items-center gap-3">
               <div className="bg-indigo-50 p-2.5 rounded-xl border border-indigo-100"><Phone className="w-5 h-5 text-indigo-600" /></div>
-              <span>+1 (800) MILK-FLOW</span>
+              <a href="tel:+919553864444" className="text-slate-800 hover:underline">+91 9553864444</a>
             </div>
             <div className="flex items-center gap-3">
               <div className="bg-emerald-50 p-2.5 rounded-xl border border-emerald-100"><MapPin className="w-5 h-5 text-emerald-600" /></div>
-              <span>Headquarters: Bengaluru, KA, India</span>
+              <a
+                href="https://www.google.com/maps/search/?api=1&query=M%20Natural%20Dairy%20Farms%2C%20near%20Market%2C%20533434%2C%20Vetlaplem%2C%20Kakinada%20district%2C%20Samralkotata%20mandal"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-slate-800 hover:underline"
+              >
+                M Natural Dairy Farms, Vetlaplem, Kakinada district
+              </a>
             </div>
           </div>
         </div>

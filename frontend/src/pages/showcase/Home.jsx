@@ -1,8 +1,8 @@
 import React from 'react';
 import { ShieldCheck, Truck, BarChart3, ChevronRight, Cpu, CloudLightning, Award, CheckCircle, Quote } from 'lucide-react';
 import heroBg from '../../assets/hero-bg.png';
-import cowImg from '../../assets/images/cow.png';
-import buffaloImg from '../../assets/images/buffalo.png';
+import cowImg from '../cow-farm.png';
+import buffaloImg from '../cow-farm.png';
 
 const Home = ({ navigate }) => {
   return (
@@ -99,7 +99,7 @@ const Home = ({ navigate }) => {
             { step: '04', title: 'Doorstep Delivery', desc: 'Local delivery partners drop off your fresh milk bottle before 7:00 AM every morning.' }
           ].map((item, idx) => (
             <div key={idx} className="relative p-6 bg-white rounded-2xl border border-slate-100 shadow-sm space-y-3 group hover:border-blue-500/30 transition duration-300">
-              <span className="text-3xl font-black text-blue-100 group-hover:text-blue-200 transition">{item.step}</span>
+              <span className="text-3xl font-black text-blue-600 group-hover:text-blue-700 transition">{item.step}</span>
               <h4 className="font-extrabold text-sm text-slate-950">{item.title}</h4>
               <p className="text-slate-400 font-semibold text-[10px] leading-relaxed">{item.desc}</p>
             </div>
@@ -135,50 +135,21 @@ const Home = ({ navigate }) => {
           
           <div className="grid grid-cols-2 gap-4">
             <div className="glass-panel p-6 rounded-2xl bg-gradient-to-br from-blue-50/50 to-white">
-              <img src={cowImg} alt="Cow Milk" className="w-full h-32 object-cover rounded-2xl mb-4" />
-              <h4 className="font-extrabold text-slate-950 mb-1">Cow Milk</h4>
-              <p className="text-slate-400 text-[10px] font-medium leading-relaxed">Sourced from native Gir & Sahiwal breeds.</p>
+              <h4 className="font-extrabold text-slate-900 text-lg mb-3">Cow Milk</h4>
+              <img src={cowImg} alt="Cow Milk" className="w-full h-48 object-cover rounded-2xl mb-4" />
+              <p className="text-slate-500 text-[11px] font-medium leading-relaxed">Sourced from native Gir & Sahiwal breeds.</p>
             </div>
             <div className="glass-panel p-6 rounded-2xl bg-gradient-to-br from-indigo-50/50 to-white">
-              <img src={buffaloImg} alt="Pure Buffalo Milk" className="w-full h-32 object-cover rounded-2xl mb-4" />
-              <h4 className="font-extrabold text-slate-950 mb-1">Pure Buffalo Milk</h4>
-              <p className="text-slate-400 text-[10px] font-medium leading-relaxed">High fat (up to 7.5% FAT) creamy buffalo milk.</p>
+              <h4 className="font-extrabold text-slate-900 text-lg mb-3">Pure Buffalo Milk</h4>
+              <img src={buffaloImg} alt="Pure Buffalo Milk" className="w-full h-48 object-cover rounded-2xl mb-4" />
+              <p className="text-slate-500 text-[11px] font-medium leading-relaxed">High fat (up to 7.5% FAT) creamy buffalo milk.</p>
             </div>
-            <div className="glass-panel p-6 rounded-2xl bg-gradient-to-br from-amber-50/50 to-white col-span-2">
-              <span className="text-3xl block mb-2">🌿</span>
-              <h4 className="font-extrabold text-slate-950 mb-1">Organic Feed</h4>
-              <p className="text-slate-400 text-[10px] font-medium leading-relaxed">Our cattle are fed organic green grass and oilcakes with no added chemicals.</p>
-            </div>
+            
           </div>
         </div>
       </section>
 
-      {/* SECTION 3: Customer Testimonials (Hyderabad Families) */}
-      <section className="max-w-6xl mx-auto px-6 py-16 relative z-10 space-y-12 bg-slate-50/60 rounded-3xl border border-slate-200/50">
-        <div className="text-center space-y-2">
-          <h2 className="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight">Loved by Hyderabad Families</h2>
-          <p className="text-sm text-slate-500 font-semibold">Read reviews from customers across Hyderabad IT corridors.</p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {[
-            { name: 'Kavitha Reddy', location: 'Gachibowli', review: 'The Buffalo milk is incredibly thick! We make home-made curd daily and the cream layer is just premium. Very punctual morning delivery.' },
-            { name: 'Rithvik Sharma', location: 'Madhapur', review: 'I love that I can pause my delivery when I travel to Bangalore. The wallet system automatically handles the balance changes.' },
-            { name: 'Anjali Prasad', location: 'Kondapur', review: 'The pH and chemical screening reports are accessible to view. My kids drink this cow milk daily without any heavy processing odor.' }
-          ].map((item, idx) => (
-            <div key={idx} className="glass-panel p-6 rounded-2xl flex flex-col justify-between hover:shadow-md transition bg-white/70">
-              <div className="space-y-4">
-                <Quote className="w-8 h-8 text-blue-100 fill-blue-50" />
-                <p className="text-slate-650 text-slate-600 font-semibold italic leading-relaxed text-[11px]">{item.review}</p>
-              </div>
-              <div className="mt-4 pt-3 border-t border-slate-100 flex justify-between items-center text-[10px] font-bold">
-                <span className="text-slate-900">{item.name}</span>
-                <span className="text-blue-600">{item.location}, Hyderabad</span>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
+      {/* Customer testimonials removed per request */}
 
       {/* Main Core Features Matrix */}
       <section className="max-w-6xl mx-auto px-6 py-20 relative z-10 space-y-12">
